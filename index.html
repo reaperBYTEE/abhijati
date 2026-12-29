@@ -275,7 +275,8 @@
         </main>
 
                 <!-- INVENTORY WORKSPACE: embedded in the same index.html -->
-        <section id="inventoryWorkspace" class="hidden">
+        <section id="inventoryWorkspace" class="hidden" aria-busy="false">
+            <div id="invConnectionStatus" class="inv-connection-status" role="status" aria-live="polite" hidden></div>
             <div class="inv-head">
                 <div>
                     <div class="inv-eyebrow">PREMIUM EXECUTIVE · INVENTORY INTELLIGENCE</div>
@@ -826,6 +827,10 @@
         // after the existing Asset gateway has authenticated the Admin.
         let authenticatedCredentials = null;
         let inventorySessionToken = '';
+        // Keep the Inventory workspace warm after its first successful load.
+        // The token and cached data stay in memory only (never localStorage).
+        let inventoryWorkspaceLoaded = false;
+        let inventoryLoadPromise = null;
 
         // QR labels always target the public production domain, even during local testing.
         // Update this constant only if the official AIAS domain changes.
@@ -2009,45 +2014,144 @@
             loadCloudData();
         }
 
+        function setInventoryWorkspaceVisible() {
+            document.getElementById('dashboardPage').classList.remove('hub-mode');
+            document.getElementById('moduleHub').classList.add('hidden');
+            document.getElementById('guestView').classList.add('hidden');
+            document.getElementById('adminView').classList.add('hidden');
+            document.getElementById('inventoryWorkspace').classList.remove('hidden');
+            document.getElementById('btnBackToHub').classList.remove('hidden');
+            document.getElementById('topbarSubtitle').innerText = 'Abhijati Sahar Dharma — Inventory Management';
+            document.getElementById('roleBadge').innerText = 'Inventory Admin';
+            invNavigate('items');
+        }
+
+        function setInventoryConnectionStatus(state, message, showRetry = false, hideAfter = 0) {
+            const status = document.getElementById('invConnectionStatus');
+            if (!status) return;
+            status.hidden = false;
+            status.className = `inv-connection-status is-${state}`;
+            status.replaceChildren();
+
+            const indicator = document.createElement('span');
+            indicator.className = state === 'loading' ? 'inv-status-spinner' : 'inv-status-dot';
+            indicator.setAttribute('aria-hidden', 'true');
+
+            const text = document.createElement('span');
+            text.className = 'inv-status-message';
+            text.textContent = message;
+            status.append(indicator, text);
+
+            if (showRetry) {
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 'inv-status-retry';
+                retry.textContent = 'Coba lagi';
+                retry.addEventListener('click', () => openInventoryModule());
+                status.append(retry);
+            }
+
+            if (hideAfter > 0) {
+                window.clearTimeout(status._hideTimer);
+                status._hideTimer = window.setTimeout(() => {
+                    if (status.classList.contains(`is-${state}`)) status.hidden = true;
+                }, hideAfter);
+            }
+        }
+
+        function setInventoryWorkspaceBusy(isBusy) {
+            const workspace = document.getElementById('inventoryWorkspace');
+            workspace.classList.toggle('inv-auth-pending', isBusy);
+            workspace.setAttribute('aria-busy', String(isBusy));
+        }
+
+        async function ensureInventorySession() {
+            if (inventorySessionToken) return;
+            if (!authenticatedCredentials) {
+                throw new Error('Sesi gateway Admin tidak tersedia. Silakan login kembali.');
+            }
+            const login = await invApi('auth.login', {
+                username: authenticatedCredentials.username,
+                password: authenticatedCredentials.password
+            }, '');
+            if (!login || !login.token) throw new Error('Token sesi Inventory tidak diterima.');
+            inventorySessionToken = login.token;
+        }
+
+        function isInventorySessionError(err) {
+            return /token.*(tidak valid|kedaluwarsa)|token.*expired|session.*expired/i.test(String(err?.message || err));
+        }
+
+        async function refreshInventoryWithSession() {
+            try {
+                await loadInventoryWorkspace();
+            } catch (err) {
+                // Session tokens expire after a period. Re-authenticate only when
+                // an actual data request reports an expired/invalid token.
+                if (!isInventorySessionError(err)) throw err;
+                inventorySessionToken = '';
+                await ensureInventorySession();
+                await loadInventoryWorkspace();
+            }
+        }
+
         async function openInventoryModule() {
             if (!authenticatedCredentials) {
                 showToast('Sesi gateway Admin tidak tersedia. Silakan login kembali.', 'error');
                 return;
             }
 
-            const button = document.querySelector('.module-card.inventory');
-            if (button) { button.disabled = true; button.style.opacity = '.65'; }
+            // Important: render the workspace before waiting for any network call.
+            // This removes the blank pause users felt when switching from the Hub.
+            setInventoryWorkspaceVisible();
 
-            try {
-                // Separate Inventory backend authenticates the same Admin credentials.
-                // Password is held in memory only and is never written to localStorage.
-                if (!inventorySessionToken) {
-                    const login = await invApi('auth.login', {
-                        username: authenticatedCredentials.username,
-                        password: authenticatedCredentials.password
-                    }, '');
-                    inventorySessionToken = login.token;
-                } else {
-                    await invApi('auth.me', {});
+            if (inventoryWorkspaceLoaded) {
+                // Reuse the warm in-memory session/data and refresh in the background.
+                // No auth.me round-trip is needed on every return to this module.
+                setInventoryWorkspaceBusy(false);
+                setInventoryConnectionStatus('refresh', 'Menampilkan data tersimpan · memperbarui di latar belakang');
+                if (!inventoryLoadPromise) {
+                    inventoryLoadPromise = (async () => {
+                        try {
+                            await refreshInventoryWithSession();
+                            setInventoryConnectionStatus('success', 'Data Inventory sudah diperbarui', false, 1400);
+                        } catch (err) {
+                            setInventoryConnectionStatus('error', 'Pembaruan gagal: ' + err.message, true);
+                            showToast('Gagal memperbarui Inventory: ' + err.message, 'error');
+                        } finally {
+                            inventoryLoadPromise = null;
+                        }
+                    })();
                 }
-
-                document.getElementById('dashboardPage').classList.remove('hub-mode');
-                document.getElementById('moduleHub').classList.add('hidden');
-                document.getElementById('guestView').classList.add('hidden');
-                document.getElementById('adminView').classList.add('hidden');
-                document.getElementById('inventoryWorkspace').classList.remove('hidden');
-                document.getElementById('btnBackToHub').classList.remove('hidden');
-                document.getElementById('topbarSubtitle').innerText = 'Abhijati Sahar Dharma — Inventory Management';
-                document.getElementById('roleBadge').innerText = 'Inventory Admin';
-                await loadInventoryWorkspace();
-                invNavigate('items');
-                openInventoryItemForm();
-            } catch (err) {
-                inventorySessionToken = '';
-                showToast('Inventory login gagal: ' + err.message, 'error');
-            } finally {
-                if (button) { button.disabled = false; button.style.opacity = ''; }
+                return inventoryLoadPromise;
             }
+
+            // First entry: show an in-page connection state while login/data load run.
+            setInventoryWorkspaceBusy(true);
+            setInventoryConnectionStatus('loading', 'Menghubungkan ke database Inventory…');
+
+            // Prevent parallel login/data requests if the user taps the module twice.
+            if (inventoryLoadPromise) return inventoryLoadPromise;
+
+            inventoryLoadPromise = (async () => {
+                try {
+                    await ensureInventorySession();
+                    await refreshInventoryWithSession();
+                    inventoryWorkspaceLoaded = true;
+                    openInventoryItemForm();
+                    setInventoryWorkspaceBusy(false);
+                    setInventoryConnectionStatus('success', 'Database tersambung · data Inventory siap', false, 1700);
+                } catch (err) {
+                    inventorySessionToken = '';
+                    setInventoryWorkspaceBusy(false);
+                    setInventoryConnectionStatus('error', 'Inventory belum dapat dimuat: ' + err.message, true);
+                    showToast('Inventory login gagal: ' + err.message, 'error');
+                } finally {
+                    inventoryLoadPromise = null;
+                }
+            })();
+
+            return inventoryLoadPromise;
         }
 
         async function backToModuleHub() {
@@ -2071,28 +2175,24 @@
         }
 
         async function loadInventoryWorkspace() {
-            try {
-                const [summary, items, rooms, categories, mutations, audits] = await Promise.all([
-                    invApi('dashboard.summary'),
-                    invApi('item.list', { limit: 500 }),
-                    invApi('room.list'),
-                    invApi('category.list'),
-                    invApi('mutation.list'),
-                    invApi('audit.list')
-                ]);
-                inventoryState.items = items.data || [];
-                inventoryState.rooms = rooms.data || [];
-                inventoryState.categories = categories.data || [];
-                inventoryState.mutations = mutations.data || [];
-                inventoryState.audits = audits.data || [];
-                renderInventoryDashboard(summary.data || {});
-                renderInventoryItems();
-                renderInventoryRooms();
-                renderInventoryCategories();
-                renderInventoryLogs();
-            } catch (err) {
-                showToast('Gagal memuat Inventory: ' + err.message, 'error');
-            }
+            const [summary, items, rooms, categories, mutations, audits] = await Promise.all([
+                invApi('dashboard.summary'),
+                invApi('item.list', { limit: 500 }),
+                invApi('room.list'),
+                invApi('category.list'),
+                invApi('mutation.list'),
+                invApi('audit.list')
+            ]);
+            inventoryState.items = items.data || [];
+            inventoryState.rooms = rooms.data || [];
+            inventoryState.categories = categories.data || [];
+            inventoryState.mutations = mutations.data || [];
+            inventoryState.audits = audits.data || [];
+            renderInventoryDashboard(summary.data || {});
+            renderInventoryItems();
+            renderInventoryRooms();
+            renderInventoryCategories();
+            renderInventoryLogs();
         }
 
         function renderInventoryDashboard(summary) {

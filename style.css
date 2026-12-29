@@ -2180,3 +2180,26 @@ input:focus, select:focus { outline: none; border-color: var(--emerald); box-sha
   #invQrModalRoot .inv-qr-actions { display:grid; grid-template-columns:1fr; }
 }
 @media (prefers-reduced-motion:reduce) { #invQrModalRoot .inv-qr-dialog { animation:none; } }
+
+
+/* Inventory: immediate workspace feedback while the separate API authenticates. */
+#inventoryWorkspace .inv-connection-status {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin: 0 0 14px; padding: 10px 13px; border-radius: 10px;
+    border: 1px solid rgba(5,150,105,.18); background: #ecfdf5;
+    color: #047857; font-size: 11px; font-weight: 700; line-height: 1.45;
+}
+#inventoryWorkspace .inv-connection-status[hidden] { display: none !important; }
+#inventoryWorkspace .inv-connection-status.is-refresh { background: #f8fafc; border-color: #e2e8f0; color: #475569; }
+#inventoryWorkspace .inv-connection-status.is-success { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+#inventoryWorkspace .inv-connection-status.is-error { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+#inventoryWorkspace .inv-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #059669; flex: 0 0 auto; }
+#inventoryWorkspace .inv-connection-status.is-error .inv-status-dot { background: #dc2626; }
+#inventoryWorkspace .inv-status-spinner { width: 14px; height: 14px; border: 2px solid rgba(5,150,105,.2); border-top-color: #059669; border-radius: 50%; animation: invStatusSpin .7s linear infinite; flex: 0 0 auto; }
+#inventoryWorkspace .inv-status-message { flex: 1 1 auto; min-width: 180px; }
+#inventoryWorkspace .inv-status-retry { border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 7px; padding: 5px 10px; font: inherit; cursor: pointer; }
+#inventoryWorkspace.inv-auth-pending .inv-nav,
+#inventoryWorkspace.inv-auth-pending .inv-section,
+#inventoryWorkspace.inv-auth-pending .inv-head-actions .inv-btn.primary { opacity: .55; pointer-events: none; }
+@keyframes invStatusSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #inventoryWorkspace .inv-status-spinner { animation: none; } }
