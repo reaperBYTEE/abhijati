@@ -53,7 +53,7 @@
                     <span class="ai-brand-company">ABHIJATI SAHAR DHARMA</span>
                     <div class="ai-brand-name-row">
                         <h1>AIAS<span>.</span></h1>
-                        <span class="ai-beta">BETA 1.2.0</span>
+                        <span class="ai-beta">BETA 1.1.0</span>
                     </div>
                     <span class="ai-brand-caption">SMART ASSET INTELLIGENCE</span>
                 </div>
@@ -77,7 +77,7 @@
                     </div>
                     <div class="ai-metric">
                         <span>PLATFORM VERSION</span>
-                        <strong class="ai-version">BETA 1.2.0x</strong>
+                        <strong class="ai-version">BETA 1.1.0x</strong>
                         <small class="ai-build">BUILD 16.11.556</small>
                     </div>
                     <div class="ai-metric ai-metric-status">
@@ -174,7 +174,7 @@
                     <div class="logo-fallback">A</div>
                 </div>
                 <div>
-                    <div class="topbar-title">AIAS<span>.</span> <span class="badge-beta">BETA 1.2.0</span></div>
+                    <div class="topbar-title">AIAS<span>.</span> <span class="badge-beta">BETA 1.1.0</span></div>
                     <div class="topbar-sub" id="topbarSubtitle">Abhijati Sahar Dharma — Asset Management</div>
                 </div>
             </div>
@@ -268,7 +268,7 @@
             </button>
 
             <footer class="module-hub-footer">
-                <span>PT. ABHIJATI SAHAR DHARMA <i>·</i> AIAS BETA 1.2.0</span>
+                <span>PT. ABHIJATI SAHAR DHARMA <i>·</i> AIAS BETA 1.1.0</span>
                 <span class="hub-shortcuts"><b>[1]</b> Asset <b>[2]</b> Inventory</span>
                 <span>WORKSPACE SELECTOR <i>·</i> AUTHENTICATED SESSION</span>
             </footer>
@@ -285,7 +285,7 @@
                 </div>
                 <div class="inv-head-actions">
                     <button type="button" class="inv-btn" onclick="backToModuleHub()">← Module Hub</button>
-                    <button type="button" class="inv-btn primary" onclick="openInventoryItemForm()">＋ Tambah Barang</button>
+                    <button type="button" class="inv-btn primary" id="btnInventoryAddItem" onclick="startNewInventoryItem()">＋ Tambah Barang</button>
                 </div>
             </div>
             <nav class="inv-nav" aria-label="Navigasi Inventory">
@@ -1031,7 +1031,7 @@
                                 </div>
                                 <div class="tel-metric">
                                     <small>VERSION</small>
-                                    <strong>BETA 1.2.0x (build 16.11.556)</strong>
+                                    <strong>BETA 1.1.0x (build 16.11.556)</strong>
                                 </div>
                                 <div class="tel-metric tel-metric-warning">
                                     <small>STATUS DATABASE</small>
@@ -2515,6 +2515,59 @@
             document.getElementById('invItemFormSubmit').textContent = editing ? 'SIMPAN PERUBAHAN' : 'SIMPAN BARANG';
             document.getElementById('invItemFormCancel').hidden = !editing;
             if (editing) document.getElementById('invItemFormFields').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Dedicated Add Item action: remain clickable while Inventory is authenticating.
+        // If master data is still loading, wait for the in-flight load before building
+        // the category/room selects, then bring the form into view and focus its first field.
+        let inventoryAddItemPending = false;
+        async function startNewInventoryItem() {
+            if (inventoryAddItemPending) return;
+            const button = document.getElementById('btnInventoryAddItem');
+            const panel = document.querySelector('#inventoryWorkspace .inv-entry-panel');
+            if (!panel) return;
+
+            inventoryAddItemPending = true;
+            const originalLabel = button?.textContent || '＋ Tambah Barang';
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'Menyiapkan…';
+                button.setAttribute('aria-busy', 'true');
+            }
+
+            try {
+                invNavigate('items');
+
+                // First entry may still be authenticating/loading master room and category data.
+                if (!inventoryWorkspaceLoaded && inventoryLoadPromise) {
+                    setInventoryConnectionStatus('loading', 'Menyiapkan formulir barang baru…');
+                    await inventoryLoadPromise;
+                }
+                if (!inventoryWorkspaceLoaded) {
+                    throw new Error('Data Inventory belum siap. Silakan tekan Coba lagi, lalu ulangi.');
+                }
+
+                // Always reset to a fresh registration form, never retain an edit selection.
+                openInventoryItemForm();
+                panel.classList.remove('inv-form-attention');
+                void panel.offsetWidth;
+                panel.classList.add('inv-form-attention');
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const nameInput = document.getElementById('invNamaBarang');
+                if (nameInput) nameInput.focus({ preventScroll: true });
+                window.setTimeout(() => panel.classList.remove('inv-form-attention'), 1500);
+            } catch (err) {
+                showToast(err.message || 'Form tambah barang belum dapat dibuka.', 'error');
+            } finally {
+                inventoryAddItemPending = false;
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = originalLabel;
+                    button.removeAttribute('aria-busy');
+                }
+            }
         }
 
         async function submitInventoryItemForm(event) {

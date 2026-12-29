@@ -2199,7 +2199,14 @@ input:focus, select:focus { outline: none; border-color: var(--emerald); box-sha
 #inventoryWorkspace .inv-status-message { flex: 1 1 auto; min-width: 180px; }
 #inventoryWorkspace .inv-status-retry { border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 7px; padding: 5px 10px; font: inherit; cursor: pointer; }
 #inventoryWorkspace.inv-auth-pending .inv-nav,
-#inventoryWorkspace.inv-auth-pending .inv-section,
-#inventoryWorkspace.inv-auth-pending .inv-head-actions .inv-btn.primary { opacity: .55; pointer-events: none; }
+#inventoryWorkspace.inv-auth-pending .inv-section { opacity: .55; pointer-events: none; }
+/* Keep the Add Item action available during first authentication; its handler waits for master data. */
+#inventoryWorkspace.inv-auth-pending #btnInventoryAddItem { opacity: 1; pointer-events: auto; }
+#inventoryWorkspace #btnInventoryAddItem[aria-busy="true"] { opacity: .78; cursor: progress; }
+#inventoryWorkspace .inv-entry-panel.inv-form-attention { animation: invAddFormAttention 1.35s ease; }
+@keyframes invAddFormAttention {
+    0%, 100% { box-shadow: 0 2px 6px rgba(15,23,42,.03); }
+    35%, 70% { box-shadow: 0 0 0 4px rgba(5,150,105,.12), 0 12px 26px rgba(5,150,105,.10); }
+}
 @keyframes invStatusSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #inventoryWorkspace .inv-status-spinner { animation: none; } }
