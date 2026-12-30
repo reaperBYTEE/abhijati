@@ -12,6 +12,83 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="style.css">
 
+<style id="aias-integrated-module-style">
+/* Module Hub and Inventory additions. Existing Asset styles remain external and unchanged. */
+.module-hub{max-width:1120px;margin:42px auto 70px;padding:0 8px}
+.module-hub-kicker{font-size:10px;font-weight:800;letter-spacing:.22em;color:#c6a66b;text-transform:uppercase}
+.module-hub h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.045em;margin:10px 0 8px;color:#f4f1e9}
+.module-hub-intro{color:#94a3b8;font-size:13px;line-height:1.7;max-width:650px;margin:0 0 26px}
+.module-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.module-card{position:relative;text-align:left;min-height:235px;padding:27px;border-radius:22px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(145deg,#111d30,#0d1523);color:#f8fafc;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.module-card:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.48);box-shadow:0 20px 50px rgba(0,0,0,.22)}
+.module-card.inventory{background:radial-gradient(450px 240px at 100% 0%,rgba(198,166,107,.17),transparent 65%),linear-gradient(145deg,#272725,#17191d);border-color:rgba(198,166,107,.2)}
+.module-card.inventory:hover{border-color:rgba(198,166,107,.65);box-shadow:0 20px 50px rgba(0,0,0,.28)}
+.module-card-icon{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:23px;margin-bottom:25px;background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.15)}
+.module-card.inventory .module-card-icon{background:rgba(198,166,107,.13);color:#dfc58f;border-color:rgba(198,166,107,.2)}
+.module-card-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#8b9ab0;font-weight:800}
+.module-card.inventory .module-card-label{color:#c7ae80}
+.module-card h3{font-size:24px;letter-spacing:-.035em;margin:8px 0 9px}
+.module-card p{font-size:12px;line-height:1.65;color:#aeb8c6;max-width:390px;margin:0}
+.module-card.inventory p{color:#b5b0a6}
+.module-card-arrow{position:absolute;right:24px;bottom:22px;font-size:22px;color:#7dd3fc}
+.module-card.inventory .module-card-arrow{color:#dfc58f}
+.module-hub-footer{margin-top:20px;color:#6b7280;font-size:10px;letter-spacing:.06em}
+#btnBackToHub{border:1px solid rgba(198,166,107,.25);background:rgba(198,166,107,.08);color:#d9bd87;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:800;cursor:pointer;margin-right:10px}
+#btnBackToHub:hover{background:rgba(198,166,107,.15)}
+
+/* Inventory workspace: intentionally namespaced to avoid affecting Asset UI. */
+#inventoryWorkspace{--iv-bg:#151619;--iv-panel:#1d1f23;--iv-panel2:#25272c;--iv-line:rgba(255,255,255,.08);--iv-text:#f2efe8;--iv-muted:#9b9ca0;--iv-gold:#c6a66b;--iv-gold2:#e3c991;color:var(--iv-text);background:radial-gradient(900px 420px at 90% 0%,rgba(198,166,107,.09),transparent 60%),var(--iv-bg);border:1px solid rgba(198,166,107,.13);border-radius:20px;padding:22px;min-height:620px;margin:22px 0 50px;font-family:'Plus Jakarta Sans',sans-serif}
+.inv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:20px;flex-wrap:wrap}
+.inv-eyebrow{font-size:9px;letter-spacing:.22em;color:var(--iv-gold);font-weight:800;text-transform:uppercase}
+.inv-title{font-size:26px;letter-spacing:-.04em;margin:7px 0 5px;color:var(--iv-text)}
+.inv-subtitle{font-size:11px;color:var(--iv-muted)}
+.inv-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.inv-btn{border:1px solid var(--iv-line);background:var(--iv-panel2);color:var(--iv-text);border-radius:9px;padding:10px 13px;font-size:11px;font-weight:800;cursor:pointer}
+.inv-btn:hover{border-color:rgba(198,166,107,.5)}
+.inv-btn.primary{background:linear-gradient(135deg,#dec58f,#b18d55);color:#211b12;border:0}
+.inv-btn.danger{color:#e6a19d;background:rgba(216,135,131,.08);border-color:rgba(216,135,131,.2)}
+.inv-nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--iv-line);padding-bottom:15px;margin-bottom:20px}
+.inv-nav button{background:transparent;border:1px solid transparent;border-radius:9px;color:#aeb0b4;padding:9px 12px;font-size:10px;font-weight:800;cursor:pointer}
+.inv-nav button.active,.inv-nav button:hover{color:var(--iv-gold2);background:rgba(198,166,107,.1);border-color:rgba(198,166,107,.19)}
+.inv-section{display:none}.inv-section.active{display:block}
+.inv-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.inv-stat{background:linear-gradient(145deg,#24262b,#1b1d21);border:1px solid var(--iv-line);border-radius:14px;padding:17px}
+.inv-stat small{color:var(--iv-muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.inv-stat strong{display:block;font-size:26px;letter-spacing:-.05em;margin-top:9px;color:var(--iv-gold2)}
+.inv-panel{background:rgba(28,30,34,.93);border:1px solid var(--iv-line);border-radius:15px;overflow:hidden}
+.inv-panel-head{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--iv-line)}
+.inv-panel-title{font-size:13px;font-weight:800;color:#f0ede6}
+.inv-panel-note{font-size:10px;color:var(--iv-muted);margin-top:4px}
+.inv-toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.inv-item-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.inv-item-toolbar .inv-select{min-width:145px;max-width:190px}.inv-item-toolbar .inv-search{min-width:210px;flex:1 1 220px}@media(max-width:900px){.inv-item-toolbar .inv-select{flex:1 1 145px;max-width:none}.inv-item-toolbar .inv-btn{flex:1 1 auto}}
+
+.inv-input,.inv-select,.inv-textarea{background:#141518;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 11px;color:#f1eee7;font:inherit;font-size:11px;outline:none;min-width:0}
+.inv-input:focus,.inv-select:focus,.inv-textarea:focus{border-color:rgba(198,166,107,.6)}
+.inv-search{width:min(260px,60vw)}
+.inv-table-wrap{overflow:auto}
+.inv-table{border-collapse:collapse;width:100%;min-width:720px}
+.inv-table th{text-align:left;padding:12px 15px;color:#888b91;font-size:8px;letter-spacing:.15em;text-transform:uppercase;background:rgba(255,255,255,.015);white-space:nowrap}
+.inv-table td{padding:13px 15px;border-top:1px solid rgba(255,255,255,.045);font-size:10px;vertical-align:middle;color:#d5d3ce}
+.inv-table tbody tr:hover{background:rgba(255,255,255,.02)}
+.inv-code{font-family:'JetBrains Mono',monospace;color:var(--iv-gold2);font-size:9px;white-space:nowrap}
+.inv-primary-text{font-size:11px;font-weight:800;color:#eeeae2}.inv-secondary{font-size:9px;color:#92949a;margin-top:4px}
+.inv-pill{display:inline-flex;padding:4px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:#c9c9c9;font-size:9px;font-weight:800;white-space:nowrap}
+.inv-pill.good{background:rgba(134,185,154,.12);color:#95c6a6}.inv-pill.bad{background:rgba(216,135,131,.12);color:#e2a29e}
+.inv-row-actions{display:flex;gap:5px}.inv-mini{background:#25272c;border:1px solid var(--iv-line);color:#ddd;border-radius:7px;padding:6px 8px;font-size:9px;cursor:pointer}.inv-mini:hover{border-color:rgba(198,166,107,.55);color:var(--iv-gold2)}
+.inv-empty{padding:40px 18px;text-align:center;color:var(--iv-muted);font-size:11px}
+.inv-latest{padding:4px 18px}.inv-latest-row{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:11px}.inv-latest-row:last-child{border:0}
+.inv-grid-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.inv-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.73);backdrop-filter:blur(7px);display:grid;place-items:center;padding:18px;z-index:9999}
+.inv-modal{width:min(680px,100%);max-height:90vh;overflow:auto;background:#202226;border:1px solid rgba(198,166,107,.25);border-radius:17px;box-shadow:0 25px 80px rgba(0,0,0,.5);color:#eee}
+.inv-modal-head{padding:18px 20px;border-bottom:1px solid var(--iv-line);display:flex;justify-content:space-between;gap:12px}
+.inv-modal-body{padding:20px}.inv-modal-foot{padding:15px 20px;border-top:1px solid var(--iv-line);display:flex;justify-content:flex-end;gap:8px}
+.inv-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.inv-form-group{display:grid;gap:6px}.inv-form-group.full{grid-column:1/-1}.inv-form-label{font-size:9px;color:#c4c1b9;font-weight:800;letter-spacing:.06em}
+.inv-hint{font-size:9px;color:#898b90;line-height:1.5}.inv-notice{padding:11px 12px;background:rgba(198,166,107,.08);border:1px solid rgba(198,166,107,.18);border-radius:9px;color:#d8c49d;font-size:10px;line-height:1.55;margin-bottom:15px}
+.inv-hidden{display:none!important}
+@media(max-width:820px){.module-hub-grid{grid-template-columns:1fr}.module-card{min-height:205px}.inv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-grid-two{grid-template-columns:1fr}}
+@media(max-width:560px){#inventoryWorkspace{padding:14px}.inv-form-grid{grid-template-columns:1fr}.inv-form-group.full{grid-column:auto}.inv-title{font-size:22px}.inv-head-actions{width:100%}.inv-head-actions .inv-btn{flex:1}}
+</style>
+
 </head>
 <body>
 
@@ -35,132 +112,135 @@
     </div>
 
     <!-- ==========================================
-         VIEW 1: AIAS EXECUTIVE SPLIT LOGIN
+         VIEW 1: SPLIT EXECUTIVE LOGIN SCREEN
          ========================================== -->
-    <main id="loginPage" class="login-split-screen ai-login" aria-label="Login AIAS">
-        <section class="ai-login-left" aria-label="Identitas dan informasi sistem AIAS">
-            <div class="ai-login-grid" aria-hidden="true"></div>
-            <div class="ai-login-orb ai-login-orb-emerald" aria-hidden="true"></div>
-            <div class="ai-login-orb ai-login-orb-blue" aria-hidden="true"></div>
-            <div class="ai-login-orb ai-login-orb-crimson" aria-hidden="true"></div>
-
-            <header class="ai-brand-header">
-                <div class="ai-brand-logo">
-                    <img src="logo.png" alt="Logo Abhijati Sahar Dharma" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <span class="ai-brand-fallback">A</span>
+    <div id="loginPage" class="login-split-screen">
+        <!-- Panel Kiri -->
+        <div class="login-brand-panel">
+            <!-- 1. AREA LOGO PROPORSIONAL -->
+            <div class="brand-mark-hero">
+                <div class="logo-box-hero">
+                    <img src="logo.png" alt="Logo ASD" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="logo-fallback">A</div>
                 </div>
-                <div class="ai-brand-meta">
-                    <span class="ai-brand-company">ABHIJATI SAHAR DHARMA</span>
-                    <div class="ai-brand-name-row">
-                        <h1>AIAS<span>.</span></h1>
-                        <span class="ai-beta">BETA 1.2.0</span>
-                    </div>
-                    <span class="ai-brand-caption">SMART ASSET INTELLIGENCE</span>
+                <div class="brand-hero-text">
+                    <span class="org-tag-hero">ABHIJATI SAHAR DHARMA</span>
+                    <h1 class="system-name-hero">AIAS<span>.</span> <small>BETA</small></h1>
+                    <span class="system-sub-hero">SMART ASSET INTELLIGENCE</span>
                 </div>
-            </header>
-
-            <div class="ai-login-main-copy">
-                <div class="ai-eyebrow"><span></span> ASSET &amp; OPERATIONAL INTELLIGENCE</div>
-                <h2>One platform.<br><span>Complete visibility.</span></h2>
-                <p>Valuasi aset, pengelolaan inventaris, dan insight operasional perusahaan dalam satu ekosistem informasi yang terintegrasi.</p>
             </div>
 
-            <section class="ai-telemetry" aria-label="Ringkasan sistem AIAS">
-                <div class="ai-telemetry-head">
-                    <div class="ai-live-label"><span class="ai-live-dot"></span> SYSTEM OVERVIEW</div>
-                    <div class="ai-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                </div>
-                <div class="ai-telemetry-body" id="loginTelemetryStats">
-                    <div class="ai-metric">
-                        <span>TOTAL ASSETS</span>
-                        <strong>78 <small>UNIT</small></strong>
-                    </div>
-                    <div class="ai-metric">
-                        <span>PLATFORM VERSION</span>
-                        <strong class="ai-version">BETA 1.2.x0x</strong>
-                        <small class="ai-build">BUILD 12.26.2628</small>
-                    </div>
-                    <div class="ai-metric ai-metric-status">
-                        <span>DATABASE STATUS</span>
-                        <strong><i></i> PERLU UPDATE &amp; CHECK DATA</strong>
-                    </div>
-                </div>
-                <div class="ai-ticker" aria-label="Fitur AIAS">
-                    <div class="ai-ticker-track" id="loginTickerTrack">
-                        <span>VALUASI NILAI BUKU &amp; DEPRESIASI OTOMATIS</span>
-                        <span>MONITORING ZONA OPERASIONAL</span>
-                        <span>AUDIT QR &amp; INVENTORY</span>
-                        <span>LAPORAN EKSEKUTIF TERINTEGRASI</span>
-                        <span>VALUASI NILAI BUKU &amp; DEPRESIASI OTOMATIS</span>
-                        <span>MONITORING ZONA OPERASIONAL</span>
-                        <span>AUDIT QR &amp; INVENTORY</span>
-                        <span>LAPORAN EKSEKUTIF TERINTEGRASI</span>
-                    </div>
-                </div>
-            </section>
-
-            <div class="ai-feature-list" aria-label="Kapabilitas AIAS">
-                <span><b>01</b> Executive Data Insight</span>
-                <span><b>02</b> Asset Valuation</span>
-                <span><b>03</b> QR Inventory</span>
+            <!-- Copy Utama -->
+            <div class="hero-copy">
+                <h2>Asset Valuation, Inventory &amp; Operational Intelligence.</h2>
+                <p>Sistem pemantauan inventaris, nilai buku, analisis penyusutan aset tetap, dan pengelolaan inventaris produksi secara real-time.</p>
             </div>
 
-            <footer class="ai-login-footer">
-                <span>PT. ABHIJATI SAHAR DHARMA</span>
-                <span>AIAS BETA <i></i> YOGYAKARTA</span>
-            </footer>
-        </section>
-
-        <section class="ai-login-right" aria-label="Formulir autentikasi">
-            <div class="ai-login-glow" aria-hidden="true"></div>
-            <div class="ai-login-card">
-                <div class="ai-login-card-mark" aria-hidden="true">
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        <path d="m9 12 2 2 4-4"></path>
-                    </svg>
-                </div>
-                <div class="ai-login-heading">
-                    <span class="ai-login-kicker">SECURE ACCESS</span>
-                    <h2>Selamat datang<br><span>kembali.</span></h2>
-                    <p>Masuk untuk melanjutkan ke AIAS Workspace.</p>
+            <!-- 2. LIVE TELEMETRY & ANIMATED DATA WIDGET -->
+            <div class="telemetry-showcase-box">
+                <div class="telemetry-top">
+                    <div class="tel-status">
+                        <span class="pulse-dot"></span>
+                        <span>LIVE ASSET TELEMETRY STREAM</span>
+                    </div>
+                    <div class="equalizer-bars" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
                 </div>
 
-                <form class="ai-login-form" onsubmit="event.preventDefault(); doLogin();" autocomplete="on">
-                    <div class="ai-field-group">
-                        <label for="user">ID Pengguna</label>
-                        <div class="ai-input-wrap">
-                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>
+                <!-- Mini Animated Metric Preview -->
+                <div class="telemetry-metrics-row" id="loginTelemetryStats">
+                    <div class="tel-metric">
+                        <small>TOTAL ASSETS</small>
+                        <strong>78 UNIT</strong>
+                    </div>
+                    <div class="tel-metric">
+                        <small>VERSION</small>
+                        <strong>BETA 1.2.0</strong>
+                    </div>
+                    <div class="tel-metric tel-metric-warning">
+                        <small>STATUS DATABASE</small>
+                        <strong class="warning-badge-anim">
+                            <span class="warn-icon">⚠</span> PERLU UPDATE &amp; CHECK DATA
+                        </strong>
+                    </div>
+                </div>
+
+                <!-- Smooth Running Ticker -->
+                <div class="ticker-viewport">
+                    <div class="ticker-track" id="loginTickerTrack">
+                        <span>● Valuasi Nilai Buku &amp; Depresiasi Bulanan Otomatis</span>
+                        <span>● Monitoring Zona ABHIJATI_WS &amp; ABHIJATI_PRODUKSI</span>
+                        <span>● Audit Stiker QR Terintegrasi Cloud Database</span>
+                        <span>● Laporan Eksekutif Real-Time Direksi &amp; Keuangan</span>
+                        <!-- Duplikat untuk seamless loop -->
+                        <span>● Valuasi Nilai Buku &amp; Depresiasi Bulanan Otomatis</span>
+                        <span>● Monitoring Zona ABHIJATI_WS &amp; ABHIJATI_PRODUKSI</span>
+                        <span>● Audit Stiker QR Terintegrasi Cloud Database</span>
+                        <span>● Laporan Eksekutif Real-Time Direksi &amp; Keuangan</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="login-feature-pills">
+                <div class="f-pill">Executive Data Insight</div>
+                <div class="f-pill">Proyeksi Penyusutan Multi-Tahun</div>
+                <div class="f-pill">Operasional &amp; QR Inventory</div>
+            </div>
+
+            <div class="login-panel-footer">
+                <span>DPSA GROUP — YOGYAKARTA</span>
+                <span>BUILD 1.2.0</span>
+            </div>
+        </div>
+
+        <!-- Panel Kanan -->
+        <div class="login-form-panel">
+            <div class="login-form-box">
+                <!-- 3. AVATAR DI ATAS TULISAN LOGIN -->
+                <div class="login-avatar-wrap">
+                    <div class="login-avatar-circle">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="form-head centered">
+                    <h3>LOGIN</h3>
+                    <p>Otentikasi otomatis Guest atau Admin.</p>
+                </div>
+
+                <div class="input-group">
+                    <label for="user">ID Pengguna</label>
+                    <input type="text" id="user" placeholder="admin / guest" autocomplete="off">
+                </div>
+
+                <div class="input-group">
+                    <label for="pass">Kata Sandi</label>
+                    <div class="pass-field-wrap">
+                        <input type="password" id="pass" placeholder="Masukkan kata sandi" onkeypress="if(event.key === 'Enter') doLogin()">
+                        <button type="button" class="toggle-pass-btn" onclick="togglePassword()" aria-label="Lihat Sandi">
+                            <svg id="eyeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
                             </svg>
-                            <input type="text" id="user" name="username" placeholder="Masukkan ID pengguna" autocomplete="username" required>
-                        </div>
+                        </button>
                     </div>
-                    <div class="ai-field-group">
-                        <label for="pass">Kata Sandi</label>
-                        <div class="ai-input-wrap">
-                            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                            </svg>
-                            <input type="password" id="pass" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required onkeydown="if(event.key === 'Enter'){event.preventDefault();doLogin();}">
-                            <button type="button" class="ai-password-toggle" onclick="togglePassword()" aria-label="Tampilkan atau sembunyikan kata sandi">
-                                <svg id="eyeIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                    <button id="btnLoginSubmit" type="submit" class="ai-login-submit">
-                        <span id="btnLoginText">LOGIN</span>
-                        <span class="ai-login-arrow" aria-hidden="true">↗</span>
-                    </button>
-                    <button type="button" onclick="exitApp()" class="ai-login-exit">EXIT APPLICATION</button>
-                </form>
-                <div class="ai-login-security"><span></span> AUTHENTICATED ACCESS ONLY</div>
+                </div>
+
+                <button id="btnLoginSubmit" onclick="doLogin()" class="btn btn-primary btn-lg">
+                    <span id="btnLoginText">LOGIN</span>
+                </button>
+
+                <!-- 4. TOMBOL EXIT DI BAWAH LOGIN -->
+                <button type="button" onclick="exitApp()" class="btn btn-exit-app">
+                    EXIT
+                </button>
             </div>
-            <div class="ai-login-right-footer">AIAS · ASSET VALUATION, INVENTORY &amp; OPERATIONAL INTELLIGENCE</div>
-        </section>
-    </main>
+        </div>
+    </div>
 
     <!-- ==========================================
          VIEW 2: WORKSPACE CONTAINER
@@ -187,96 +267,32 @@
         </header>
 
 
-        <!-- ADMIN MODULE HUB: split-panel workspace selector -->
-        <main id="moduleHub" class="module-hub split-container hidden" aria-label="Pilih workspace AIAS">
-            <!-- Panel 01: Asset Management -->
-            <button type="button" id="panelAsset" class="split-panel panel-left module-card asset" onclick="openAssetModule()" aria-label="Buka workspace Asset Management">
-                <span class="panel-grid" aria-hidden="true"></span>
-                <span class="panel-glow" aria-hidden="true"></span>
-                <span class="watermark" aria-hidden="true">01</span>
+        <!-- ADMIN MODULE HUB: satu pintu masuk, dua workspace terpisah -->
+        <section id="moduleHub" class="module-hub hidden">
+            <div class="module-hub-kicker">AIAS WORKSPACE SELECTOR</div>
+            <h2>Pilih Workspace</h2>
+            <p class="module-hub-intro">Satu akses Admin untuk dua sistem operasional yang terpisah. Pilih modul yang ingin dikelola.</p>
+            <div class="module-hub-grid">
+                <button type="button" class="module-card asset" onclick="openAssetModule()">
+                    <div class="module-card-icon">▦</div>
+                    <div class="module-card-label">ASSET VALUATION & MANAGEMENT</div>
+                    <h3>Asset Management</h3>
+                    <p>Kelola aset tetap, nilai perolehan, penyusutan, nilai buku, dokumentasi, dan QR aset.</p>
+                    <span class="module-card-arrow">↗</span>
+                </button>
+                <button type="button" class="module-card inventory" onclick="openInventoryModule()">
+                    <div class="module-card-icon">◇</div>
+                    <div class="module-card-label">INVENTORY & OPERATIONAL INTELLIGENCE</div>
+                    <h3>Inventory Management</h3>
+                    <p>Kelola inventaris per unit, identitas QR permanen, ruangan, kategori, mutasi, dan audit fisik.</p>
+                    <span class="module-card-arrow">↗</span>
+                </button>
+            </div>
+            <div class="module-hub-footer">PT. ABHIJATI SAHAR DHARMA · AIAS BETA</div>
+        </section>
 
-                <span class="panel-content">
-                    <span class="panel-eyebrow">
-                        <span class="cat-badge">FIXED ASSETS</span>
-                        <span class="cat-index">01 / VALUATION</span>
-                    </span>
-
-                    <span class="panel-title">Asset Management</span>
-                    <span class="panel-desc">Kelola nilai perolehan, penyusutan, nilai buku, dokumentasi, dan identitas QR aset tetap perusahaan.</span>
-
-                    <span class="metrics-row" aria-label="Kapabilitas Asset Management">
-                        <span class="metric-card">
-                            <span class="metric-val">VALUATION <i>↗</i></span>
-                            <span class="metric-label">Nilai buku &amp; depresiasi</span>
-                        </span>
-                        <span class="metric-card">
-                            <span class="metric-val">ASSET <i>QR</i></span>
-                            <span class="metric-label">Dokumentasi &amp; identitas aset</span>
-                        </span>
-                    </span>
-
-                    <span class="tags-row">
-                        <span class="tag-pill">Fixed Assets</span>
-                        <span class="tag-pill">Depresiasi Otomatis</span>
-                        <span class="tag-pill">QR Documentation</span>
-                    </span>
-
-                    <span class="btn-open" aria-hidden="true">
-                        <span>Buka Workspace</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                    </span>
-                </span>
-            </button>
-
-            <!-- Panel 02: Inventory Management -->
-            <button type="button" id="panelInventory" class="split-panel panel-right module-card inventory" onclick="openInventoryModule()" aria-label="Buka workspace Inventory Management">
-                <span class="panel-grid" aria-hidden="true"></span>
-                <span class="panel-glow" aria-hidden="true"></span>
-                <span class="watermark" aria-hidden="true">02</span>
-
-                <span class="panel-content">
-                    <span class="panel-eyebrow">
-                        <span class="cat-badge">OPERATIONAL</span>
-                        <span class="cat-index">02 / INVENTORY</span>
-                    </span>
-
-                    <span class="panel-title">Inventory Management</span>
-                    <span class="panel-desc">Pendataan inventaris per unit, kode barang permanen, pengelolaan ruangan, mutasi, dan audit fisik.</span>
-
-                    <span class="metrics-row" aria-label="Kapabilitas Inventory Management">
-                        <span class="metric-card">
-                            <span class="metric-val">PER UNIT <i>01</i></span>
-                            <span class="metric-label">Satu barang, satu identitas</span>
-                        </span>
-                        <span class="metric-card">
-                            <span class="metric-val">AUDIT <i>LOG</i></span>
-                            <span class="metric-label">Mutasi &amp; riwayat pemeriksaan</span>
-                        </span>
-                    </span>
-
-                    <span class="tags-row">
-                        <span class="tag-pill">Kode QR Permanen</span>
-                        <span class="tag-pill">Mutasi Ruangan</span>
-                        <span class="tag-pill">Audit Fisik</span>
-                    </span>
-
-                    <span class="btn-open" aria-hidden="true">
-                        <span>Buka Workspace</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                    </span>
-                </span>
-            </button>
-
-            <footer class="module-hub-footer">
-                <span>PT. ABHIJATI SAHAR DHARMA <i>·</i> AIAS BETA 1.2.0</span>
-                <span class="hub-shortcuts"><b>[1]</b> Asset <b>[2]</b> Inventory</span>
-                <span>WORKSPACE SELECTOR <i>·</i> AUTHENTICATED SESSION</span>
-            </footer>
-        </main>
-
-                <!-- INVENTORY WORKSPACE: embedded in the same index.html -->
-        <section id="inventoryWorkspace" class="hidden" aria-busy="false">
-            <div id="invConnectionStatus" class="inv-connection-status" role="status" aria-live="polite" hidden></div>
+        <!-- INVENTORY WORKSPACE: embedded in the same index.html -->
+        <section id="inventoryWorkspace" class="hidden">
             <div class="inv-head">
                 <div>
                     <div class="inv-eyebrow">PREMIUM EXECUTIVE · INVENTORY INTELLIGENCE</div>
@@ -285,19 +301,19 @@
                 </div>
                 <div class="inv-head-actions">
                     <button type="button" class="inv-btn" onclick="backToModuleHub()">← Module Hub</button>
-                    <button type="button" class="inv-btn primary" id="btnInventoryAddItem" onclick="startNewInventoryItem()">＋ Tambah Barang</button>
+                    <button type="button" class="inv-btn primary" onclick="openInventoryItemForm()">＋ Tambah Barang</button>
                 </div>
             </div>
-            <nav class="inv-nav" aria-label="Navigasi Inventory">
-                <button class="active" data-inv-tab="items" onclick="invNavigate('items')">Master Barang</button>
-                <button data-inv-tab="overview" onclick="invNavigate('overview')">Overview</button>
+            <nav class="inv-nav">
+                <button class="active" data-inv-tab="overview" onclick="invNavigate('overview')">Overview</button>
+                <button data-inv-tab="items" onclick="invNavigate('items')">Master Barang</button>
                 <button data-inv-tab="rooms" onclick="invNavigate('rooms')">Master Ruangan</button>
                 <button data-inv-tab="categories" onclick="invNavigate('categories')">Kategori</button>
                 <button data-inv-tab="mutations" onclick="invNavigate('mutations')">Log Mutasi</button>
                 <button data-inv-tab="audits" onclick="invNavigate('audits')">Log Audit</button>
             </nav>
 
-            <section id="inv-section-overview" class="inv-section">
+            <section id="inv-section-overview" class="inv-section active">
                 <div class="inv-stats">
                     <div class="inv-stat"><small>Total Barang</small><strong id="invStatTotal">0</strong></div>
                     <div class="inv-stat"><small>Barang Aktif</small><strong id="invStatActive">0</strong></div>
@@ -310,40 +326,30 @@
                 </div>
             </section>
 
-            <section id="inv-section-items" class="inv-section active">
-                <div class="inv-items-layout">
-                    <section class="inv-panel inv-entry-panel" aria-label="Form input barang">
-                        <div class="inv-panel-head">
-                            <div><div class="inv-panel-title" id="invItemFormTitle">Input Barang Baru</div><div class="inv-panel-note">Satu unit fisik mendapatkan satu identitas dan QR permanen.</div></div>
-                            <span class="inv-form-step">01 / INPUT</span>
-                        </div>
-                        <div class="inv-entry-body">
-                            <div id="invItemFormNotice" class="inv-notice">Kode Barang dibuat otomatis saat registrasi. Tahun perolehan boleh dikosongkan.</div>
-                            <form id="invItemInlineForm" onsubmit="submitInventoryItemForm(event)">
-                                <div class="inv-form-grid" id="invItemFormFields"></div>
-                                <div class="inv-form-actions">
-                                    <button type="button" class="inv-btn" id="invItemFormCancel" onclick="openInventoryItemForm()" hidden>Batalkan Edit</button>
-                                    <button type="submit" class="inv-btn primary" id="invItemFormSubmit">SIMPAN BARANG</button>
-                                </div>
-                            </form>
-                        </div>
-                    </section>
-
-                    <section class="inv-panel inv-database-panel" aria-label="Database inventaris">
-                        <div class="inv-panel-head inv-database-head">
-                            <div><div class="inv-panel-title">Database Inventaris</div><div class="inv-panel-note">Pilih barang untuk melihat QR, mengubah data, atau mengarsipkannya.</div></div>
-                            <div class="inv-db-head-actions">
-                                <span class="inv-record-count" id="invItemRecordCount">0 UNIT</span>
-                                <button type="button" class="inv-btn" id="btnDownloadInventoryQrZip" onclick="downloadInventoryQrZip()">↓ Download QR Aktif (ZIP)</button>
-                            </div>
-                        </div>
-                        <div class="inv-database-tools">
-                            <input id="invItemSearch" class="inv-input inv-search" placeholder="Cari kode, nama, kategori..." oninput="renderInventoryItems()" aria-label="Cari barang">
-                            <select id="invItemStatus" class="inv-select" onchange="renderInventoryItems()" aria-label="Filter status"><option value="">Semua status</option><option value="AKTIF">Aktif</option><option value="NONAKTIF">Nonaktif</option></select>
-                        </div>
-                        <div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Kode Barang</th><th>Nama Barang</th><th>Ruangan</th><th>Tahun Perolehan</th><th>Kondisi</th><th>Status</th><th>QR / Aksi</th></tr></thead><tbody id="invItemsBody"></tbody></table></div>
-                        <div id="invItemsEmpty" class="inv-empty inv-hidden">Belum ada data barang. Tambahkan inventaris pertama melalui formulir.</div>
-                    </section>
+            <section id="inv-section-items" class="inv-section">
+                <div class="inv-panel">
+                    <div class="inv-panel-head"><div><div class="inv-panel-title">Master Barang</div><div class="inv-panel-note">Satu unit fisik = satu record = satu Kode Barang dan QR permanen.</div></div><div class="inv-toolbar inv-item-toolbar">
+                        <input id="invItemSearch" class="inv-input inv-search" placeholder="Cari kode, nama, kategori..." oninput="renderInventoryItems()">
+                        <select id="invItemRoom" class="inv-select" onchange="renderInventoryItems()" aria-label="Filter ruangan"><option value="">Semua Ruangan</option></select>
+                        <select id="invItemCategory" class="inv-select" onchange="renderInventoryItems()" aria-label="Filter kategori"><option value="">Semua Kategori</option></select>
+                        <select id="invItemCondition" class="inv-select" onchange="renderInventoryItems()" aria-label="Filter kondisi"><option value="">Semua Kondisi</option></select>
+                        <select id="invItemStatus" class="inv-select" onchange="renderInventoryItems()"><option value="">Semua Status</option><option value="AKTIF">Aktif</option><option value="NONAKTIF">Nonaktif</option></select>
+                        <select id="invItemSort" class="inv-select" onchange="renderInventoryItems()" aria-label="Urutkan barang">
+                            <option value="newest">Terbaru ditambahkan</option>
+                            <option value="oldest">Terlama ditambahkan</option>
+                            <option value="name_asc">Nama A-Z</option>
+                            <option value="name_desc">Nama Z-A</option>
+                            <option value="code_asc">Kode Barang A-Z</option>
+                            <option value="year_desc">Tahun perolehan terbaru</option>
+                            <option value="year_asc">Tahun perolehan terlama</option>
+                            <option value="condition">Kondisi barang</option>
+                            <option value="room">Ruangan</option>
+                        </select>
+                        <button class="inv-btn" type="button" onclick="resetInventoryItemFilters()">Reset Filter</button>
+                        <button class="inv-btn primary" onclick="openInventoryItemForm()">＋ Tambah</button>
+                    </div></div>
+                    <div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Kode Barang</th><th>Nama Barang</th><th>Ruangan</th><th>Tahun Perolehan</th><th>Kondisi</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="invItemsBody"></tbody></table></div>
+                    <div id="invItemsEmpty" class="inv-empty inv-hidden">Belum ada data barang. Tambahkan inventaris pertama.</div>
                 </div>
             </section>
 
@@ -364,7 +370,6 @@
             </section>
         </section>
         <div id="invModalRoot"></div>
-        <div id="invQrModalRoot"></div>
 
         <!-- =========================================================================
              SECTION A: GUEST / CEO / KEUANGAN (MODERN EXECUTIVE DATA VISUALIZATION)
@@ -827,16 +832,7 @@
         // after the existing Asset gateway has authenticated the Admin.
         let authenticatedCredentials = null;
         let inventorySessionToken = '';
-        // Keep the Inventory workspace warm after its first successful load.
-        // The token and cached data stay in memory only (never localStorage).
-        let inventoryWorkspaceLoaded = false;
-        let inventoryLoadPromise = null;
-
-        // QR labels always target the public production domain, even during local testing.
-        // Update this constant only if the official AIAS domain changes.
-        const INVENTORY_PUBLIC_BASE_URL = 'https://abhijati.vercel.app/';
         let inventoryState = { items: [], rooms: [], categories: [], mutations: [], audits: [] };
-        let inventoryEditingItemId = '';
         
         let isEditMode = false;
         let editKodeLama = "";
@@ -954,7 +950,6 @@
             currentRole = role;
             document.getElementById('loginPage').classList.add('hidden');
             document.getElementById('dashboardPage').classList.remove('hidden');
-            document.getElementById('dashboardPage').classList.remove('hub-mode');
 
             const badge = document.getElementById('roleBadge');
             const subtitle = document.getElementById('topbarSubtitle');
@@ -972,7 +967,6 @@
                 subtitle.innerText = 'Abhijati Sahar Dharma — Workspace Selector';
                 document.getElementById('guestView').classList.add('hidden');
                 document.getElementById('adminView').classList.add('hidden');
-                document.getElementById('dashboardPage').classList.add('hub-mode');
                 hub.classList.remove('hidden');
                 // Do not load either module until Admin chooses a workspace.
             } else {
@@ -1031,7 +1025,7 @@
                                 </div>
                                 <div class="tel-metric">
                                     <small>VERSION</small>
-                                    <strong>BETA 1.1.0x (build 16.11.556)</strong>
+                                    <strong>BETA 1.2.0</strong>
                                 </div>
                                 <div class="tel-metric tel-metric-warning">
                                     <small>STATUS DATABASE</small>
@@ -2002,7 +1996,6 @@
         }
 
         async function openAssetModule() {
-            document.getElementById('dashboardPage').classList.remove('hub-mode');
             document.getElementById('moduleHub').classList.add('hidden');
             document.getElementById('inventoryWorkspace').classList.add('hidden');
             document.getElementById('guestView').classList.add('hidden');
@@ -2014,148 +2007,45 @@
             loadCloudData();
         }
 
-        function setInventoryWorkspaceVisible() {
-            document.getElementById('dashboardPage').classList.remove('hub-mode');
-            document.getElementById('moduleHub').classList.add('hidden');
-            document.getElementById('guestView').classList.add('hidden');
-            document.getElementById('adminView').classList.add('hidden');
-            document.getElementById('inventoryWorkspace').classList.remove('hidden');
-            document.getElementById('btnBackToHub').classList.remove('hidden');
-            document.getElementById('topbarSubtitle').innerText = 'Abhijati Sahar Dharma — Inventory Management';
-            document.getElementById('roleBadge').innerText = 'Inventory Admin';
-            invNavigate('items');
-        }
-
-        function setInventoryConnectionStatus(state, message, showRetry = false, hideAfter = 0) {
-            const status = document.getElementById('invConnectionStatus');
-            if (!status) return;
-            status.hidden = false;
-            status.className = `inv-connection-status is-${state}`;
-            status.replaceChildren();
-
-            const indicator = document.createElement('span');
-            indicator.className = state === 'loading' ? 'inv-status-spinner' : 'inv-status-dot';
-            indicator.setAttribute('aria-hidden', 'true');
-
-            const text = document.createElement('span');
-            text.className = 'inv-status-message';
-            text.textContent = message;
-            status.append(indicator, text);
-
-            if (showRetry) {
-                const retry = document.createElement('button');
-                retry.type = 'button';
-                retry.className = 'inv-status-retry';
-                retry.textContent = 'Coba lagi';
-                retry.addEventListener('click', () => openInventoryModule());
-                status.append(retry);
-            }
-
-            if (hideAfter > 0) {
-                window.clearTimeout(status._hideTimer);
-                status._hideTimer = window.setTimeout(() => {
-                    if (status.classList.contains(`is-${state}`)) status.hidden = true;
-                }, hideAfter);
-            }
-        }
-
-        function setInventoryWorkspaceBusy(isBusy) {
-            const workspace = document.getElementById('inventoryWorkspace');
-            workspace.classList.toggle('inv-auth-pending', isBusy);
-            workspace.setAttribute('aria-busy', String(isBusy));
-        }
-
-        async function ensureInventorySession() {
-            if (inventorySessionToken) return;
-            if (!authenticatedCredentials) {
-                throw new Error('Sesi gateway Admin tidak tersedia. Silakan login kembali.');
-            }
-            const login = await invApi('auth.login', {
-                username: authenticatedCredentials.username,
-                password: authenticatedCredentials.password
-            }, '');
-            if (!login || !login.token) throw new Error('Token sesi Inventory tidak diterima.');
-            inventorySessionToken = login.token;
-        }
-
-        function isInventorySessionError(err) {
-            return /token.*(tidak valid|kedaluwarsa)|token.*expired|session.*expired/i.test(String(err?.message || err));
-        }
-
-        async function refreshInventoryWithSession() {
-            try {
-                await loadInventoryWorkspace();
-            } catch (err) {
-                // Session tokens expire after a period. Re-authenticate only when
-                // an actual data request reports an expired/invalid token.
-                if (!isInventorySessionError(err)) throw err;
-                inventorySessionToken = '';
-                await ensureInventorySession();
-                await loadInventoryWorkspace();
-            }
-        }
-
         async function openInventoryModule() {
             if (!authenticatedCredentials) {
                 showToast('Sesi gateway Admin tidak tersedia. Silakan login kembali.', 'error');
                 return;
             }
 
-            // Important: render the workspace before waiting for any network call.
-            // This removes the blank pause users felt when switching from the Hub.
-            setInventoryWorkspaceVisible();
+            const button = document.querySelector('.module-card.inventory');
+            if (button) { button.disabled = true; button.style.opacity = '.65'; }
 
-            if (inventoryWorkspaceLoaded) {
-                // Reuse the warm in-memory session/data and refresh in the background.
-                // No auth.me round-trip is needed on every return to this module.
-                setInventoryWorkspaceBusy(false);
-                setInventoryConnectionStatus('refresh', 'Menampilkan data tersimpan · memperbarui di latar belakang');
-                if (!inventoryLoadPromise) {
-                    inventoryLoadPromise = (async () => {
-                        try {
-                            await refreshInventoryWithSession();
-                            setInventoryConnectionStatus('success', 'Data Inventory sudah diperbarui', false, 1400);
-                        } catch (err) {
-                            setInventoryConnectionStatus('error', 'Pembaruan gagal: ' + err.message, true);
-                            showToast('Gagal memperbarui Inventory: ' + err.message, 'error');
-                        } finally {
-                            inventoryLoadPromise = null;
-                        }
-                    })();
+            try {
+                // Separate Inventory backend authenticates the same Admin credentials.
+                // Password is held in memory only and is never written to localStorage.
+                if (!inventorySessionToken) {
+                    const login = await invApi('auth.login', {
+                        username: authenticatedCredentials.username,
+                        password: authenticatedCredentials.password
+                    }, '');
+                    inventorySessionToken = login.token;
+                } else {
+                    await invApi('auth.me', {});
                 }
-                return inventoryLoadPromise;
+
+                document.getElementById('moduleHub').classList.add('hidden');
+                document.getElementById('guestView').classList.add('hidden');
+                document.getElementById('adminView').classList.add('hidden');
+                document.getElementById('inventoryWorkspace').classList.remove('hidden');
+                document.getElementById('btnBackToHub').classList.remove('hidden');
+                document.getElementById('topbarSubtitle').innerText = 'Abhijati Sahar Dharma — Inventory Management';
+                document.getElementById('roleBadge').innerText = 'Inventory Admin';
+                await loadInventoryWorkspace();
+            } catch (err) {
+                inventorySessionToken = '';
+                showToast('Inventory login gagal: ' + err.message, 'error');
+            } finally {
+                if (button) { button.disabled = false; button.style.opacity = ''; }
             }
-
-            // First entry: show an in-page connection state while login/data load run.
-            setInventoryWorkspaceBusy(true);
-            setInventoryConnectionStatus('loading', 'Menghubungkan ke database Inventory…');
-
-            // Prevent parallel login/data requests if the user taps the module twice.
-            if (inventoryLoadPromise) return inventoryLoadPromise;
-
-            inventoryLoadPromise = (async () => {
-                try {
-                    await ensureInventorySession();
-                    await refreshInventoryWithSession();
-                    inventoryWorkspaceLoaded = true;
-                    openInventoryItemForm();
-                    setInventoryWorkspaceBusy(false);
-                    setInventoryConnectionStatus('success', 'Database tersambung · data Inventory siap', false, 1700);
-                } catch (err) {
-                    inventorySessionToken = '';
-                    setInventoryWorkspaceBusy(false);
-                    setInventoryConnectionStatus('error', 'Inventory belum dapat dimuat: ' + err.message, true);
-                    showToast('Inventory login gagal: ' + err.message, 'error');
-                } finally {
-                    inventoryLoadPromise = null;
-                }
-            })();
-
-            return inventoryLoadPromise;
         }
 
         async function backToModuleHub() {
-            document.getElementById('dashboardPage').classList.add('hub-mode');
             document.getElementById('guestView').classList.add('hidden');
             document.getElementById('adminView').classList.add('hidden');
             document.getElementById('inventoryWorkspace').classList.add('hidden');
@@ -2175,24 +2065,28 @@
         }
 
         async function loadInventoryWorkspace() {
-            const [summary, items, rooms, categories, mutations, audits] = await Promise.all([
-                invApi('dashboard.summary'),
-                invApi('item.list', { limit: 500 }),
-                invApi('room.list'),
-                invApi('category.list'),
-                invApi('mutation.list'),
-                invApi('audit.list')
-            ]);
-            inventoryState.items = items.data || [];
-            inventoryState.rooms = rooms.data || [];
-            inventoryState.categories = categories.data || [];
-            inventoryState.mutations = mutations.data || [];
-            inventoryState.audits = audits.data || [];
-            renderInventoryDashboard(summary.data || {});
-            renderInventoryItems();
-            renderInventoryRooms();
-            renderInventoryCategories();
-            renderInventoryLogs();
+            try {
+                const [summary, items, rooms, categories, mutations, audits] = await Promise.all([
+                    invApi('dashboard.summary'),
+                    invApi('item.list', { limit: 500 }),
+                    invApi('room.list'),
+                    invApi('category.list'),
+                    invApi('mutation.list'),
+                    invApi('audit.list')
+                ]);
+                inventoryState.items = items.data || [];
+                inventoryState.rooms = rooms.data || [];
+                inventoryState.categories = categories.data || [];
+                inventoryState.mutations = mutations.data || [];
+                inventoryState.audits = audits.data || [];
+                renderInventoryDashboard(summary.data || {});
+                renderInventoryItems();
+                renderInventoryRooms();
+                renderInventoryCategories();
+                renderInventoryLogs();
+            } catch (err) {
+                showToast('Gagal memuat Inventory: ' + err.message, 'error');
+            }
         }
 
         function renderInventoryDashboard(summary) {
@@ -2217,15 +2111,94 @@
                 : '<div class="inv-empty">Belum ada data kondisi.</div>';
         }
 
+        function resetInventoryItemFilters() {
+            ['invItemSearch', 'invItemRoom', 'invItemCategory', 'invItemCondition', 'invItemStatus'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const sort = document.getElementById('invItemSort');
+            if (sort) sort.value = 'newest';
+            renderInventoryItems();
+        }
+
         function renderInventoryItems() {
             const body = document.getElementById('invItemsBody');
             if (!body) return;
-            const query = (document.getElementById('invItemSearch')?.value || '').toLowerCase().trim();
-            const status = document.getElementById('invItemStatus')?.value || '';
-            const rows = inventoryState.items.filter(item => {
-                if (status && String(item.STATUS).toUpperCase() !== status) return false;
-                return !query || [item.KODE_BARANG, item.NAMA_BARANG, item.KATEGORI, item.KODE_RUANGAN]
+
+            const getValue = id => document.getElementById(id)?.value || '';
+            const query = getValue('invItemSearch').toLowerCase().trim();
+            const roomFilter = getValue('invItemRoom');
+            const categoryFilter = getValue('invItemCategory');
+            const conditionFilter = getValue('invItemCondition');
+            const statusFilter = getValue('invItemStatus');
+            const sortBy = getValue('invItemSort') || 'newest';
+
+            // Rebuild dynamic filter options from current master data while preserving selection.
+            const roomSelect = document.getElementById('invItemRoom');
+            if (roomSelect) {
+                const current = roomSelect.value;
+                const roomOptions = [...inventoryState.rooms]
+                    .sort((a, b) => String(a.NAMA_RUANGAN || '').localeCompare(String(b.NAMA_RUANGAN || ''), 'id'))
+                    .map(r => `<option value="${invEsc(r.KODE_RUANGAN)}">${invEsc(r.NAMA_RUANGAN || r.KODE_RUANGAN)} · ${invEsc(r.KODE_RUANGAN)}</option>`)
+                    .join('');
+                roomSelect.innerHTML = '<option value="">Semua Ruangan</option>' + roomOptions;
+                roomSelect.value = current;
+            }
+
+            const categorySelect = document.getElementById('invItemCategory');
+            if (categorySelect) {
+                const current = categorySelect.value;
+                const categories = [...new Set(inventoryState.items.map(x => String(x.KATEGORI || '').trim()).filter(Boolean))]
+                    .sort((a, b) => a.localeCompare(b, 'id'));
+                categorySelect.innerHTML = '<option value="">Semua Kategori</option>' +
+                    categories.map(v => `<option value="${invEsc(v)}">${invEsc(v)}</option>`).join('');
+                categorySelect.value = current;
+            }
+
+            const conditionSelect = document.getElementById('invItemCondition');
+            if (conditionSelect) {
+                const current = conditionSelect.value;
+                const conditions = [...new Set(inventoryState.items.map(x => String(x.KONDISI || '').trim()).filter(Boolean))]
+                    .sort((a, b) => a.localeCompare(b, 'id'));
+                conditionSelect.innerHTML = '<option value="">Semua Kondisi</option>' +
+                    conditions.map(v => `<option value="${invEsc(v)}">${invEsc(v)}</option>`).join('');
+                conditionSelect.value = current;
+            }
+
+            let rows = inventoryState.items.filter(item => {
+                if (statusFilter && String(item.STATUS || '').toUpperCase() !== statusFilter) return false;
+                if (roomFilter && String(item.KODE_RUANGAN || '') !== roomFilter) return false;
+                if (categoryFilter && String(item.KATEGORI || '') !== categoryFilter) return false;
+                if (conditionFilter && String(item.KONDISI || '') !== conditionFilter) return false;
+                return !query || [item.KODE_BARANG, item.NAMA_BARANG, item.KATEGORI, item.KODE_RUANGAN, item.KONDISI]
                     .some(value => String(value || '').toLowerCase().includes(query));
+            });
+
+            const textCompare = (a, b) => String(a || '').localeCompare(String(b || ''), 'id', { numeric: true, sensitivity: 'base' });
+            const yearValue = item => Number(item.TAHUN_PEROLEHAN) || 0;
+            const dateValue = item => {
+                const raw = item.TANGGAL_INPUT || item.TANGGAL_UPDATE || '';
+                const parsed = Date.parse(raw);
+                return Number.isNaN(parsed) ? 0 : parsed;
+            };
+
+            rows.sort((a, b) => {
+                switch (sortBy) {
+                    case 'oldest': return dateValue(a) - dateValue(b);
+                    case 'name_asc': return textCompare(a.NAMA_BARANG, b.NAMA_BARANG);
+                    case 'name_desc': return textCompare(b.NAMA_BARANG, a.NAMA_BARANG);
+                    case 'code_asc': return textCompare(a.KODE_BARANG, b.KODE_BARANG);
+                    case 'year_desc': return yearValue(b) - yearValue(a) || textCompare(a.NAMA_BARANG, b.NAMA_BARANG);
+                    case 'year_asc': return yearValue(a) - yearValue(b) || textCompare(a.NAMA_BARANG, b.NAMA_BARANG);
+                    case 'condition': return textCompare(a.KONDISI, b.KONDISI) || textCompare(a.NAMA_BARANG, b.NAMA_BARANG);
+                    case 'room': {
+                        const roomA = inventoryState.rooms.find(r => r.KODE_RUANGAN === a.KODE_RUANGAN);
+                        const roomB = inventoryState.rooms.find(r => r.KODE_RUANGAN === b.KODE_RUANGAN);
+                        return textCompare(roomA?.NAMA_RUANGAN || a.KODE_RUANGAN, roomB?.NAMA_RUANGAN || b.KODE_RUANGAN);
+                    }
+                    case 'newest':
+                    default: return dateValue(b) - dateValue(a);
+                }
             });
 
             body.innerHTML = rows.map(item => {
@@ -2240,178 +2213,16 @@
                     <td>${invEsc(item.TAHUN_PEROLEHAN || 'Belum diisi')}</td>
                     <td><span class="inv-pill ${conditionClass}">${invEsc(condition)}</span></td>
                     <td><span class="inv-pill ${statusClass}">${invEsc(item.STATUS)}</span></td>
-                    <td><div class="inv-row-actions">
-                        ${item.STATUS === 'AKTIF' ? `<button class="inv-mini inv-mini-qr" onclick="openInventoryQr('${invEsc(item.ID)}')" title="Lihat dan unduh QR">QR</button>` : `<button class="inv-mini" disabled title="QR publik nonaktif untuk barang yang diarsipkan">QR</button>`}
-                        <button class="inv-mini" onclick="editInventoryItem('${invEsc(item.ID)}')">Edit</button>
-                        ${item.STATUS === 'AKTIF' ? `<button class="inv-mini" onclick="archiveInventoryItem('${invEsc(item.ID)}')">Arsip</button>` : ''}
-                    </div></td>
+                    <td><div class="inv-row-actions"><button class="inv-mini" onclick="editInventoryItem('${invEsc(item.ID)}')">Edit</button>${item.STATUS === 'AKTIF' ? `<button class="inv-mini" onclick="archiveInventoryItem('${invEsc(item.ID)}')">Arsip</button>` : ''}</div></td>
                 </tr>`;
             }).join('');
-            document.getElementById('invItemsEmpty').classList.toggle('inv-hidden', rows.length > 0);
-            const count = document.getElementById('invItemRecordCount');
-            if (count) count.textContent = `${rows.length} UNIT${rows.length === 1 ? '' : ''}`;
-        }
 
-        // =========================================================
-        // INVENTORY QR: individual preview, PNG download, print label, ZIP export
-        // QR payload points to the public inventory detail view. The code is permanent.
-        // =========================================================
-        function inventoryPublicItemUrl(itemOrCode) {
-            const code = typeof itemOrCode === 'string' ? itemOrCode : itemOrCode?.KODE_BARANG;
-            if (!code) throw new Error('Kode Barang tidak tersedia.');
-            return `${INVENTORY_PUBLIC_BASE_URL}view.html?jenis=inventory&kode=${encodeURIComponent(code)}`;
-        }
-
-        function openInventoryQr(id) {
-            const item = inventoryState.items.find(x => String(x.ID) === String(id));
-            if (!item) return showToast('Data barang tidak ditemukan.', 'error');
-            if (String(item.STATUS).toUpperCase() !== 'AKTIF') {
-                return showToast('QR publik hanya tersedia untuk barang aktif.', 'error');
-            }
-            if (typeof QRCode === 'undefined') {
-                return showToast('Library QR belum termuat. Periksa koneksi internet lalu refresh.', 'error');
-            }
-
-            const url = inventoryPublicItemUrl(item);
-            const root = document.getElementById('invQrModalRoot');
-            root.innerHTML = `<div class="inv-qr-backdrop" id="invQrBackdrop" role="presentation">
-                <section class="inv-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="invQrTitle">
-                    <div class="inv-qr-dialog-head">
-                        <div><div class="inv-qr-eyebrow">ASD · INVENTORY IDENTIFICATION</div><h3 id="invQrTitle">QR Barang</h3><p>Identitas QR permanen untuk barang ini.</p></div>
-                        <button type="button" class="inv-qr-close" id="invQrClose" aria-label="Tutup">×</button>
-                    </div>
-                    <div class="inv-qr-content">
-                        <div class="inv-qr-preview"><div id="invQrCodeCanvas" class="inv-qr-code"></div><div class="inv-qr-brand">PT. ABHIJATI SAHAR DHARMA</div><div class="inv-qr-code-label">${invEsc(item.KODE_BARANG)}</div></div>
-                        <div class="inv-qr-meta">
-                            <div class="inv-qr-item-name">${invEsc(item.NAMA_BARANG)}</div>
-                            <div class="inv-qr-meta-row"><span>Kategori</span><strong>${invEsc(item.KATEGORI || '—')}</strong></div>
-                            <div class="inv-qr-meta-row"><span>Lokasi</span><strong>${invEsc(inventoryState.rooms.find(r => r.KODE_RUANGAN === item.KODE_RUANGAN)?.NAMA_RUANGAN || item.KODE_RUANGAN || '—')}</strong></div>
-                            <div class="inv-qr-meta-row"><span>Status</span><strong><span class="inv-pill good">AKTIF</span></strong></div>
-                            <div class="inv-qr-link-note">QR akan membuka halaman detail publik barang ini saat dipindai. QR menggunakan alamat resmi AIAS, bukan localhost.</div>
-                            <div class="inv-qr-actions">
-                                <button type="button" class="inv-btn primary" id="btnInvQrDownload">↓ Unduh PNG</button>
-                                <button type="button" class="inv-btn" id="btnInvQrPrint">Cetak Label</button>
-                                <button type="button" class="inv-btn" id="btnInvQrOpen">Buka Detail</button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>`;
-
-            const qrBox = document.getElementById('invQrCodeCanvas');
-            new QRCode(qrBox, {
-                text: url, width: 224, height: 224,
-                colorDark: '#0f172a', colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.H
-            });
-
-            const close = () => { root.innerHTML = ''; };
-            document.getElementById('invQrClose').onclick = close;
-            document.getElementById('invQrBackdrop').addEventListener('click', e => {
-                if (e.target.id === 'invQrBackdrop') close();
-            });
-            document.getElementById('btnInvQrDownload').onclick = () => downloadInventoryQrPng(item, qrBox);
-            document.getElementById('btnInvQrPrint').onclick = () => printInventoryQrLabel(item, qrBox);
-            document.getElementById('btnInvQrOpen').onclick = () => window.open(url, '_blank', 'noopener');
-            const escClose = e => {
-                if (e.key === 'Escape') { close(); document.removeEventListener('keydown', escClose); }
-            };
-            document.addEventListener('keydown', escClose);
-        }
-
-        function inventoryQrDataUrl(qrBox) {
-            const canvas = qrBox?.querySelector('canvas');
-            if (canvas) return canvas.toDataURL('image/png');
-            const img = qrBox?.querySelector('img');
-            if (img?.src) return img.src;
-            throw new Error('Gambar QR belum siap. Coba beberapa saat lagi.');
-        }
-
-        function downloadInventoryQrPng(item, qrBox) {
-            try {
-                const link = document.createElement('a');
-                link.href = inventoryQrDataUrl(qrBox);
-                link.download = `QR_${String(item.KODE_BARANG).replace(/[^A-Za-z0-9_-]+/g, '_')}.png`;
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                showToast('QR barang berhasil diunduh.', 'success');
-            } catch (err) { showToast(err.message, 'error'); }
-        }
-
-        function printInventoryQrLabel(item, qrBox) {
-            let dataUrl;
-            try { dataUrl = inventoryQrDataUrl(qrBox); }
-            catch (err) { return showToast(err.message, 'error'); }
-            const printWindow = window.open('', '_blank', 'width=520,height=640');
-            if (!printWindow) return showToast('Popup diblokir browser. Izinkan popup untuk mencetak label.', 'error');
-            const code = invEsc(item.KODE_BARANG);
-            const name = invEsc(item.NAMA_BARANG);
-            const category = invEsc(item.KATEGORI || '—');
-            printWindow.document.open();
-            printWindow.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Label QR ${code}</title><style>
-                *{box-sizing:border-box}body{margin:0;padding:24px;background:#fff;color:#0f172a;font-family:Arial,sans-serif;display:grid;place-items:center}.label{width:76mm;min-height:55mm;border:1px solid #cbd5e1;border-radius:4mm;padding:4mm;display:grid;grid-template-columns:31mm 1fr;gap:3mm;align-items:center}.qr{width:31mm;height:31mm;object-fit:contain}.brand{font-size:7pt;font-weight:700;letter-spacing:.08em;color:#047857;margin-bottom:2mm}.name{font-size:10pt;font-weight:700;line-height:1.25;margin-bottom:2mm}.code{font-family:monospace;font-size:7.5pt;overflow-wrap:anywhere;color:#047857;font-weight:700}.category{font-size:7pt;color:#64748b;margin-top:2mm}.foot{grid-column:1/-1;border-top:1px solid #e2e8f0;padding-top:2mm;font-size:6.5pt;color:#64748b;text-align:center}@media print{body{padding:0}.label{border:1px solid #cbd5e1;break-inside:avoid}}
-                </style></head><body><main class="label"><img class="qr" src="${dataUrl}" alt="QR Code"><section><div class="brand">ABHIJATI SAHAR DHARMA</div><div class="name">${name}</div><div class="code">${code}</div><div class="category">${category}</div></section><div class="foot">SCAN FOR INVENTORY DETAILS · AIAS</div></main><script>window.onload=()=>{setTimeout(()=>window.print(),250)};<\/script></body></html>`);
-            printWindow.document.close();
-        }
-
-        async function downloadInventoryQrZip() {
-            const button = document.getElementById('btnDownloadInventoryQrZip');
-            const activeItems = inventoryState.items.filter(x => String(x.STATUS).toUpperCase() === 'AKTIF' && x.KODE_BARANG);
-            if (!activeItems.length) return showToast('Belum ada barang aktif yang memiliki Kode Barang.', 'error');
-            if (typeof QRCode === 'undefined' || typeof JSZip === 'undefined') {
-                return showToast('Library QR/ZIP belum termuat. Periksa koneksi internet lalu refresh.', 'error');
-            }
-
-            const originalText = button?.textContent || '↓ Download QR Aktif (ZIP)';
-            if (button) { button.disabled = true; button.textContent = `Membuat QR 0/${activeItems.length}...`; }
-            const temp = document.createElement('div');
-            temp.style.cssText = 'position:fixed;left:-10000px;top:-10000px;width:420px;height:420px;opacity:0;pointer-events:none';
-            document.body.appendChild(temp);
-            const zip = new JSZip();
-            const folder = zip.folder('QR_INVENTORY_ASD');
-            const manifest = [['KODE_BARANG','NAMA_BARANG','KATEGORI','KODE_RUANGAN','URL_DETAIL']];
-            let count = 0;
-
-            try {
-                for (const item of activeItems) {
-                    temp.innerHTML = '';
-                    new QRCode(temp, {
-                        text: inventoryPublicItemUrl(item), width: 420, height: 420,
-                        colorDark: '#0f172a', colorLight: '#ffffff',
-                        correctLevel: QRCode.CorrectLevel.H
-                    });
-                    await new Promise(resolve => setTimeout(resolve, 60));
-                    const canvas = temp.querySelector('canvas');
-                    const img = temp.querySelector('img');
-                    let dataUrl = canvas ? canvas.toDataURL('image/png') : (img?.src || '');
-                    if (!dataUrl.startsWith('data:image/png;base64,')) continue;
-                    const fileData = dataUrl.split(',')[1];
-                    const fileName = String(item.KODE_BARANG).replace(/[^A-Za-z0-9_-]+/g, '_') + '.png';
-                    folder.file(fileName, fileData, { base64: true });
-                    manifest.push([item.KODE_BARANG, item.NAMA_BARANG, item.KATEGORI, item.KODE_RUANGAN, inventoryPublicItemUrl(item)]);
-                    count++;
-                    if (button) button.textContent = `Membuat QR ${count}/${activeItems.length}...`;
-                }
-                if (!count) throw new Error('Gagal membuat gambar QR. Pastikan library QR termuat.');
-                const csv = manifest.map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-                folder.file('DAFTAR_QR_INVENTORY.csv', '\uFEFF' + csv);
-                if (button) button.textContent = 'Mengepak ZIP...';
-                const blob = await zip.generateAsync({ type: 'blob' });
-                const blobUrl = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = blobUrl;
-                link.download = 'QR_INVENTORY_ASD.zip';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-                showToast(`${count} QR barang aktif berhasil diunduh.`, 'success');
-            } catch (err) {
-                showToast(err.message || 'Gagal membuat ZIP QR.', 'error');
-            } finally {
-                temp.remove();
-                if (button) { button.disabled = false; button.textContent = originalText; }
+            const empty = document.getElementById('invItemsEmpty');
+            if (empty) {
+                empty.textContent = inventoryState.items.length
+                    ? 'Tidak ada barang yang cocok dengan filter.'
+                    : 'Belum ada data barang. Tambahkan inventaris pertama.';
+                empty.classList.toggle('inv-hidden', rows.length > 0);
             }
         }
 
@@ -2484,124 +2295,32 @@
         }
 
         function openInventoryItemForm(item = null) {
-            invNavigate('items');
             const editing = !!item;
-            inventoryEditingItemId = editing ? item.ID : '';
-            const roomOptions = inventoryState.rooms
-                .filter(x => x.STATUS === 'AKTIF')
-                .map(x => `<option value="${invEsc(x.KODE_RUANGAN)}" ${item?.KODE_RUANGAN === x.KODE_RUANGAN ? 'selected' : ''}>${invEsc(x.NAMA_RUANGAN)} · ${invEsc(x.KODE_RUANGAN)}</option>`).join('');
-            const categoryOptions = inventoryState.categories
-                .filter(x => x.STATUS === 'AKTIF')
-                .map(x => `<option value="${invEsc(x.NAMA_KATEGORI)}" ${item?.KATEGORI === x.NAMA_KATEGORI ? 'selected' : ''}>${invEsc(x.NAMA_KATEGORI)}</option>`).join('');
-
-            document.getElementById('invItemFormTitle').textContent = editing ? 'Edit Data Barang' : 'Input Barang Baru';
-            const notice = document.getElementById('invItemFormNotice');
-            notice.classList.toggle('edit-mode', editing);
-            notice.innerHTML = editing
-                ? `Identitas permanen tidak berubah saat edit. ID dan Kode Barang tetap terkunci.<br><strong>${invEsc(item.KODE_BARANG)}</strong>`
-                : 'Kode Barang dibuat otomatis berdasarkan tahun registrasi dan kode ruangan. Tahun perolehan boleh dikosongkan.';
-
-            document.getElementById('invItemFormFields').innerHTML = `
-                <div class="inv-form-group full"><label class="inv-form-label" for="invNamaBarang">Nama Barang <em>*</em></label><input id="invNamaBarang" class="inv-input" name="namaBarang" required value="${invEsc(item?.NAMA_BARANG || '')}" placeholder="Contoh: Meja kantor"></div>
-                <div class="inv-form-group"><label class="inv-form-label" for="invKategori">Kategori <em>*</em></label><select id="invKategori" class="inv-select" name="kategori" required><option value="">Pilih kategori</option>${categoryOptions}</select></div>
-                <div class="inv-form-group"><label class="inv-form-label" for="invKodeRuangan">Lokasi Ruangan <em>*</em></label><select id="invKodeRuangan" class="inv-select" name="kodeRuangan" required><option value="">Pilih ruangan</option>${roomOptions}</select></div>
-                <div class="inv-form-group"><label class="inv-form-label" for="invTahun">Tahun Perolehan</label><input id="invTahun" class="inv-input" name="tahunPerolehan" inputmode="numeric" maxlength="4" pattern="(19|20|21)[0-9]{2}" value="${invEsc(item?.TAHUN_PEROLEHAN || '')}" placeholder="Boleh kosong"></div>
-                <div class="inv-form-group"><label class="inv-form-label" for="invTipeUkuran">Tipe / Ukuran</label><input id="invTipeUkuran" class="inv-input" name="tipeUkuran" value="${invEsc(item?.TIPE_UKURAN || '')}" placeholder="Contoh: 160 × 80 × 75 cm"></div>
-                <div class="inv-form-group"><label class="inv-form-label" for="invKondisi">Kondisi</label><select id="invKondisi" class="inv-select" name="kondisi"><option value="BAIK" ${!item || item.KONDISI === 'BAIK' ? 'selected' : ''}>BAIK</option><option value="CUKUP" ${item?.KONDISI === 'CUKUP' ? 'selected' : ''}>CUKUP</option><option value="RUSAK RINGAN" ${item?.KONDISI === 'RUSAK RINGAN' ? 'selected' : ''}>RUSAK RINGAN</option><option value="RUSAK BERAT" ${item?.KONDISI === 'RUSAK BERAT' ? 'selected' : ''}>RUSAK BERAT</option><option value="PERLU PERBAIKAN" ${item?.KONDISI === 'PERLU PERBAIKAN' ? 'selected' : ''}>PERLU PERBAIKAN</option></select></div>
-                <div class="inv-form-group"><label class="inv-form-label" for="invUrlPhoto">URL Foto</label><input id="invUrlPhoto" class="inv-input" name="urlPhoto" type="url" value="${invEsc(item?.URL_PHOTO || '')}" placeholder="https://..."><span class="inv-hint">Tautan foto opsional.</span></div>
-                <div class="inv-form-group full"><label class="inv-form-label" for="invKeterangan">Keterangan</label><textarea id="invKeterangan" class="inv-textarea" name="keterangan" rows="3">${invEsc(item?.KETERANGAN || '')}</textarea></div>
-                ${editing ? `<div class="inv-form-group"><label class="inv-form-label" for="invStatus">Status</label><select id="invStatus" class="inv-select" name="status"><option value="AKTIF" ${item.STATUS === 'AKTIF' ? 'selected' : ''}>AKTIF</option><option value="NONAKTIF" ${item.STATUS === 'NONAKTIF' ? 'selected' : ''}>NONAKTIF</option></select></div>` : ''}`;
-
-            document.getElementById('invItemFormSubmit').textContent = editing ? 'SIMPAN PERUBAHAN' : 'SIMPAN BARANG';
-            document.getElementById('invItemFormCancel').hidden = !editing;
-            if (editing) document.getElementById('invItemFormFields').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-
-        // Dedicated Add Item action: remain clickable while Inventory is authenticating.
-        // If master data is still loading, wait for the in-flight load before building
-        // the category/room selects, then bring the form into view and focus its first field.
-        let inventoryAddItemPending = false;
-        async function startNewInventoryItem() {
-            if (inventoryAddItemPending) return;
-            const button = document.getElementById('btnInventoryAddItem');
-            const panel = document.querySelector('#inventoryWorkspace .inv-entry-panel');
-            if (!panel) return;
-
-            inventoryAddItemPending = true;
-            const originalLabel = button?.textContent || '＋ Tambah Barang';
-            if (button) {
-                button.disabled = true;
-                button.textContent = 'Menyiapkan…';
-                button.setAttribute('aria-busy', 'true');
-            }
-
-            try {
-                invNavigate('items');
-
-                // First entry may still be authenticating/loading master room and category data.
-                if (!inventoryWorkspaceLoaded && inventoryLoadPromise) {
-                    setInventoryConnectionStatus('loading', 'Menyiapkan formulir barang baru…');
-                    await inventoryLoadPromise;
-                }
-                if (!inventoryWorkspaceLoaded) {
-                    throw new Error('Data Inventory belum siap. Silakan tekan Coba lagi, lalu ulangi.');
-                }
-
-                // Always reset to a fresh registration form, never retain an edit selection.
-                openInventoryItemForm();
-                panel.classList.remove('inv-form-attention');
-                void panel.offsetWidth;
-                panel.classList.add('inv-form-attention');
-                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-                const nameInput = document.getElementById('invNamaBarang');
-                if (nameInput) nameInput.focus({ preventScroll: true });
-                window.setTimeout(() => panel.classList.remove('inv-form-attention'), 1500);
-            } catch (err) {
-                showToast(err.message || 'Form tambah barang belum dapat dibuka.', 'error');
-            } finally {
-                inventoryAddItemPending = false;
-                if (button) {
-                    button.disabled = false;
-                    button.textContent = originalLabel;
-                    button.removeAttribute('aria-busy');
-                }
-            }
-        }
-
-        async function submitInventoryItemForm(event) {
-            event.preventDefault();
-            const form = event.currentTarget;
-            const button = document.getElementById('invItemFormSubmit');
-            const originalText = button.textContent;
-            const payload = Object.fromEntries(new FormData(form).entries());
-            const editingId = inventoryEditingItemId;
-
-            if (payload.tahunPerolehan && !/^\d{4}$/.test(payload.tahunPerolehan)) {
-                showToast('Tahun perolehan harus kosong atau 4 digit.', 'error');
-                return;
-            }
-            if (!payload.tahunPerolehan) payload.tahunPerolehan = '';
-
-            button.disabled = true;
-            button.textContent = 'MENYIMPAN...';
-            try {
-                if (editingId) {
-                    payload.id = editingId;
-                    await invApi('item.update', payload);
+            const roomOptions = inventoryState.rooms.filter(x => x.STATUS === 'AKTIF').map(x => `<option value="${invEsc(x.KODE_RUANGAN)}" ${item?.KODE_RUANGAN === x.KODE_RUANGAN ? 'selected' : ''}>${invEsc(x.NAMA_RUANGAN)} · ${invEsc(x.KODE_RUANGAN)}</option>`).join('');
+            const categoryOptions = inventoryState.categories.filter(x => x.STATUS === 'AKTIF').map(x => `<option value="${invEsc(x.NAMA_KATEGORI)}" ${item?.KATEGORI === x.NAMA_KATEGORI ? 'selected' : ''}>${invEsc(x.NAMA_KATEGORI)}</option>`).join('');
+            const fields = `
+                ${editing ? `<div class="inv-notice">Identitas permanen. ID dan Kode Barang tidak dapat diubah.<br><span class="inv-code">${invEsc(item.KODE_BARANG)}</span></div>` : `<div class="inv-notice">Kode Barang langsung dibuat berdasarkan tahun registrasi dan kode ruangan. Tahun perolehan boleh kosong. Kode dan QR akan permanen setelah disimpan.</div>`}
+                <div class="inv-form-grid">
+                    <div class="inv-form-group full"><label class="inv-form-label">Nama Barang *</label><input class="inv-input" name="namaBarang" required value="${invEsc(item?.NAMA_BARANG || '')}" placeholder="Contoh: Meja kantor"></div>
+                    <div class="inv-form-group"><label class="inv-form-label">Kategori *</label><select class="inv-select" name="kategori" required><option value="">Pilih kategori</option>${categoryOptions}</select></div>
+                    <div class="inv-form-group"><label class="inv-form-label">Lokasi Ruangan *</label><select class="inv-select" name="kodeRuangan" required><option value="">Pilih ruangan</option>${roomOptions}</select></div>
+                    <div class="inv-form-group"><label class="inv-form-label">Tahun Perolehan</label><input class="inv-input" name="tahunPerolehan" inputmode="numeric" maxlength="4" pattern="(19|20|21)[0-9]{2}" value="${invEsc(item?.TAHUN_PEROLEHAN || '')}" placeholder="Boleh kosong"></div>
+                    <div class="inv-form-group"><label class="inv-form-label">Tipe / Ukuran</label><input class="inv-input" name="tipeUkuran" value="${invEsc(item?.TIPE_UKURAN || '')}" placeholder="Contoh: 160 × 80 × 75 cm"></div>
+                    <div class="inv-form-group"><label class="inv-form-label">Kondisi</label><select class="inv-select" name="kondisi"><option value="BAIK" ${!item || item.KONDISI === 'BAIK' ? 'selected' : ''}>BAIK</option><option value="CUKUP" ${item?.KONDISI === 'CUKUP' ? 'selected' : ''}>CUKUP</option><option value="RUSAK RINGAN" ${item?.KONDISI === 'RUSAK RINGAN' ? 'selected' : ''}>RUSAK RINGAN</option><option value="RUSAK BERAT" ${item?.KONDISI === 'RUSAK BERAT' ? 'selected' : ''}>RUSAK BERAT</option><option value="PERLU PERBAIKAN" ${item?.KONDISI === 'PERLU PERBAIKAN' ? 'selected' : ''}>PERLU PERBAIKAN</option></select></div>
+                    <div class="inv-form-group"><label class="inv-form-label">URL Foto</label><input class="inv-input" name="urlPhoto" type="url" value="${invEsc(item?.URL_PHOTO || '')}" placeholder="https://..."><span class="inv-hint">Upload langsung ke Drive akan diintegrasikan berikutnya.</span></div>
+                    <div class="inv-form-group full"><label class="inv-form-label">Keterangan</label><textarea class="inv-textarea" name="keterangan" rows="3">${invEsc(item?.KETERANGAN || '')}</textarea></div>
+                    ${editing ? `<div class="inv-form-group"><label class="inv-form-label">Status</label><select class="inv-select" name="status"><option value="AKTIF" ${item.STATUS === 'AKTIF' ? 'selected' : ''}>AKTIF</option><option value="NONAKTIF" ${item.STATUS === 'NONAKTIF' ? 'selected' : ''}>NONAKTIF</option></select></div>` : ''}
+                </div>`;
+            openInventoryModal(editing ? 'Edit Barang' : 'Registrasi Barang', editing ? 'Perbarui data tanpa mengganti ID, Kode Barang, atau QR.' : 'Satu unit fisik akan mendapatkan identitas permanen.', fields, async p => {
+                if (p.tahunPerolehan && !/^\d{4}$/.test(p.tahunPerolehan)) throw new Error('Tahun perolehan harus kosong atau 4 digit.');
+                if (!p.tahunPerolehan) p.tahunPerolehan = '';
+                if (editing) {
+                    p.id = item.ID;
+                    await invApi('item.update', p);
                 } else {
-                    await invApi('item.create', payload);
+                    await invApi('item.create', p);
                 }
-                inventoryEditingItemId = '';
-                await loadInventoryWorkspace();
-                openInventoryItemForm();
-                showToast(editingId ? 'Data barang berhasil diperbarui.' : 'Barang berhasil diregistrasikan.', 'success');
-            } catch (err) {
-                showToast(err.message, 'error');
-                button.disabled = false;
-                button.textContent = originalText;
-            }
+            }, editing ? 'Simpan Perubahan' : 'Registrasikan Barang');
         }
 
         function editInventoryItem(id) {
@@ -2661,20 +2380,6 @@
             const category = inventoryState.categories.find(x => x.ID_KATEGORI === id);
             if (category) openInventoryCategoryForm(category);
         }
-
-        // Workspace shortcuts: active only while the Admin Module Hub is visible.
-        document.addEventListener('keydown', event => {
-            if (!document.getElementById('dashboardPage').classList.contains('hub-mode')) return;
-            if (event.altKey || event.ctrlKey || event.metaKey) return;
-            if (event.target && event.target.matches('input, textarea, select, [contenteditable="true"]')) return;
-            if (event.key === '1') {
-                event.preventDefault();
-                openAssetModule();
-            } else if (event.key === '2') {
-                event.preventDefault();
-                openInventoryModule();
-            }
-        });
 
     </script>
 </body>
