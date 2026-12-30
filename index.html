@@ -87,6 +87,29 @@
 .inv-hidden{display:none!important}
 @media(max-width:820px){.module-hub-grid{grid-template-columns:1fr}.module-card{min-height:205px}.inv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-grid-two{grid-template-columns:1fr}}
 @media(max-width:560px){#inventoryWorkspace{padding:14px}.inv-form-grid{grid-template-columns:1fr}.inv-form-group.full{grid-column:auto}.inv-title{font-size:22px}.inv-head-actions{width:100%}.inv-head-actions .inv-btn{flex:1}}
+
+        #inv-section-items .inv-table th.inv-sortable {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            transition: color .15s ease, background .15s ease;
+        }
+        #inv-section-items .inv-table th.inv-sortable:hover {
+            color: #087f62;
+            background: rgba(16, 185, 129, .07);
+        }
+        #inv-section-items .inv-sort-indicator {
+            display: inline-block;
+            margin-left: 4px;
+            font-size: 9px;
+            opacity: .65;
+            vertical-align: 1px;
+        }
+        #inv-section-items .inv-table th[aria-sort="ascending"] .inv-sort-indicator,
+        #inv-section-items .inv-table th[aria-sort="descending"] .inv-sort-indicator {
+            opacity: 1;
+            color: #07966f;
+        }
 </style>
 
 </head>
@@ -334,21 +357,17 @@
                         <select id="invItemCategory" class="inv-select" onchange="renderInventoryItems()" aria-label="Filter kategori"><option value="">Semua Kategori</option></select>
                         <select id="invItemCondition" class="inv-select" onchange="renderInventoryItems()" aria-label="Filter kondisi"><option value="">Semua Kondisi</option></select>
                         <select id="invItemStatus" class="inv-select" onchange="renderInventoryItems()"><option value="">Semua Status</option><option value="AKTIF">Aktif</option><option value="NONAKTIF">Nonaktif</option></select>
-                        <select id="invItemSort" class="inv-select" onchange="renderInventoryItems()" aria-label="Urutkan barang">
-                            <option value="newest">Terbaru ditambahkan</option>
-                            <option value="oldest">Terlama ditambahkan</option>
-                            <option value="name_asc">Nama A-Z</option>
-                            <option value="name_desc">Nama Z-A</option>
-                            <option value="code_asc">Kode Barang A-Z</option>
-                            <option value="year_desc">Tahun perolehan terbaru</option>
-                            <option value="year_asc">Tahun perolehan terlama</option>
-                            <option value="condition">Kondisi barang</option>
-                            <option value="room">Ruangan</option>
-                        </select>
                         <button class="inv-btn" type="button" onclick="resetInventoryItemFilters()">Reset Filter</button>
                         <button class="inv-btn primary" onclick="openInventoryItemForm()">＋ Tambah</button>
                     </div></div>
-                    <div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Kode Barang</th><th>Nama Barang</th><th>Ruangan</th><th>Tahun Perolehan</th><th>Kondisi</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="invItemsBody"></tbody></table></div>
+                    <div class="inv-table-wrap"><table class="inv-table"><thead><tr>
+                        <th class="inv-sortable" data-sort-key="code" onclick="sortInventoryItemsBy('code')" title="Klik untuk mengurutkan Kode Barang">Kode Barang <span class="inv-sort-indicator"></span></th>
+                        <th class="inv-sortable" data-sort-key="name" onclick="sortInventoryItemsBy('name')" title="Klik untuk mengurutkan Nama Barang">Nama Barang <span class="inv-sort-indicator"></span></th>
+                        <th class="inv-sortable" data-sort-key="room" onclick="sortInventoryItemsBy('room')" title="Klik untuk mengurutkan Ruangan">Ruangan <span class="inv-sort-indicator"></span></th>
+                        <th class="inv-sortable" data-sort-key="year" onclick="sortInventoryItemsBy('year')" title="Klik untuk mengurutkan Tahun Perolehan">Tahun Perolehan <span class="inv-sort-indicator"></span></th>
+                        <th class="inv-sortable" data-sort-key="condition" onclick="sortInventoryItemsBy('condition')" title="Klik untuk mengurutkan Kondisi">Kondisi <span class="inv-sort-indicator"></span></th>
+                        <th class="inv-sortable" data-sort-key="status" onclick="sortInventoryItemsBy('status')" title="Klik untuk mengurutkan Status">Status <span class="inv-sort-indicator"></span></th>
+                        <th>Aksi</th></tr></thead><tbody id="invItemsBody"></tbody></table></div>
                     <div id="invItemsEmpty" class="inv-empty inv-hidden">Belum ada data barang. Tambahkan inventaris pertama.</div>
                 </div>
             </section>
@@ -2116,8 +2135,18 @@
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
-            const sort = document.getElementById('invItemSort');
-            if (sort) sort.value = 'newest';
+            window.invItemSortState = { key: 'date', direction: 'desc' };
+            renderInventoryItems();
+        }
+
+        function sortInventoryItemsBy(key) {
+            const state = window.invItemSortState || (window.invItemSortState = { key: 'date', direction: 'desc' });
+            if (state.key === key) {
+                state.direction = state.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                state.key = key;
+                state.direction = 'asc';
+            }
             renderInventoryItems();
         }
 
@@ -2131,7 +2160,7 @@
             const categoryFilter = getValue('invItemCategory');
             const conditionFilter = getValue('invItemCondition');
             const statusFilter = getValue('invItemStatus');
-            const sortBy = getValue('invItemSort') || 'newest';
+            const sortState = window.invItemSortState || (window.invItemSortState = { key: 'date', direction: 'desc' });
 
             // Rebuild dynamic filter options from current master data while preserving selection.
             const roomSelect = document.getElementById('invItemRoom');
@@ -2183,22 +2212,28 @@
             };
 
             rows.sort((a, b) => {
-                switch (sortBy) {
-                    case 'oldest': return dateValue(a) - dateValue(b);
-                    case 'name_asc': return textCompare(a.NAMA_BARANG, b.NAMA_BARANG);
-                    case 'name_desc': return textCompare(b.NAMA_BARANG, a.NAMA_BARANG);
-                    case 'code_asc': return textCompare(a.KODE_BARANG, b.KODE_BARANG);
-                    case 'year_desc': return yearValue(b) - yearValue(a) || textCompare(a.NAMA_BARANG, b.NAMA_BARANG);
-                    case 'year_asc': return yearValue(a) - yearValue(b) || textCompare(a.NAMA_BARANG, b.NAMA_BARANG);
-                    case 'condition': return textCompare(a.KONDISI, b.KONDISI) || textCompare(a.NAMA_BARANG, b.NAMA_BARANG);
+                const direction = sortState.direction === 'asc' ? 1 : -1;
+                switch (sortState.key) {
+                    case 'code': return direction * textCompare(a.KODE_BARANG, b.KODE_BARANG);
+                    case 'name': return direction * textCompare(a.NAMA_BARANG, b.NAMA_BARANG);
                     case 'room': {
                         const roomA = inventoryState.rooms.find(r => r.KODE_RUANGAN === a.KODE_RUANGAN);
                         const roomB = inventoryState.rooms.find(r => r.KODE_RUANGAN === b.KODE_RUANGAN);
-                        return textCompare(roomA?.NAMA_RUANGAN || a.KODE_RUANGAN, roomB?.NAMA_RUANGAN || b.KODE_RUANGAN);
+                        return direction * textCompare(roomA?.NAMA_RUANGAN || a.KODE_RUANGAN, roomB?.NAMA_RUANGAN || b.KODE_RUANGAN);
                     }
-                    case 'newest':
-                    default: return dateValue(b) - dateValue(a);
+                    case 'year': return direction * (yearValue(a) - yearValue(b));
+                    case 'condition': return direction * textCompare(a.KONDISI, b.KONDISI);
+                    case 'status': return direction * textCompare(a.STATUS, b.STATUS);
+                    case 'date':
+                    default: return direction * (dateValue(a) - dateValue(b));
                 }
+            });
+
+            document.querySelectorAll('#inv-section-items th[data-sort-key]').forEach(th => {
+                const active = th.dataset.sortKey === sortState.key;
+                const indicator = th.querySelector('.inv-sort-indicator');
+                if (indicator) indicator.textContent = active ? (sortState.direction === 'asc' ? '▲' : '▼') : '↕';
+                th.setAttribute('aria-sort', active ? (sortState.direction === 'asc' ? 'ascending' : 'descending') : 'none');
             });
 
             body.innerHTML = rows.map(item => {
